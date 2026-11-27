@@ -6,6 +6,8 @@ using System.Xml.Linq;
 using TbkReport.Models;
 using TbkReport.Services;
 using TbkReport.ViewModels;
+// The checks save reports for dates up to 2030: the «no future dates» rule gets a fixed today.
+ReportViewModel.Today = () => new DateTime(2100, 1, 1);
 // Every editor gets its own temporary settings file: the real %LocalAppData% settings must never
 // influence the checks (for example, a saved count mode) or be overwritten by them.
 var vmRoot = Path.Combine(Path.GetTempPath(), $"tbk-unused-history-{Guid.NewGuid():N}");
@@ -866,7 +868,13 @@ try
     Check(guardEditor.First.IsStopTimeInvalid && !guardEditor.First.IsFirstJointInvalid && !guardEditor.First.IsLastJointInvalid,
         "only missing required fields are highlighted");
     guardEditor.First.StopTime = new TimeSpan(18, 0, 0);
+    ReportViewModel.Today = () => new DateTime(2028, 12, 31);
     guardEditor.SaveHistoryCommand.Execute(null);
+    Check(guardStore.GetDates().Count == 0 && guardEditor.IsErrorStatus && guardEditor.ExportStatus.Contains("ещё не наступила"),
+        "a complete report for a future date is not saved");
+    ReportViewModel.Today = () => new DateTime(2029, 1, 1);
+    guardEditor.SaveHistoryCommand.Execute(null);
+    ReportViewModel.Today = () => new DateTime(2100, 1, 1);
     Check(guardStore.GetDates().Single() == new DateTime(2029, 1, 1), "one complete shift can be saved while the other is empty");
     guardEditor.ReportDate = new DateTimeOffset(new DateTime(2029, 1, 2));
     guardEditor.Second.StartTime = new TimeSpan(19, 0, 0);

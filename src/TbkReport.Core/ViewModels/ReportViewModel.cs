@@ -166,6 +166,11 @@ public partial class ReportViewModel : ViewModelBase
     [ObservableProperty] private double exportStatusOpacity = 1;
     [ObservableProperty] private bool isErrorStatus;
     [ObservableProperty] private DateTimeOffset? reportDate = DateTimeOffset.Now.Date;
+    /// <summary>Today's date for the «no reports for future dates» rule; the checks replace it.</summary>
+    public static Func<DateTime> Today { get; set; } = () => DateTime.Today;
+    private static bool IsFutureDate(DateTime date) => date.Date > Today().Date;
+    private static string FutureDateMessage(DateTime date) =>
+        $"Дата отчёта {date:dd-MM-yyyy} ещё не наступила. Отчёт можно сохранить только за сегодня или прошедшие дни. Проверьте дату.";
     [ObservableProperty] private HistoryReportItem? selectedHistory;
     public ObservableCollection<HistoryReportItem> History { get; } = new();
     public ObservableCollection<HistoryMonthItem> HistoryMonths { get; } = new();
@@ -238,6 +243,7 @@ public partial class ReportViewModel : ViewModelBase
         {
             if (value is { } date)
             {
+                if (!isApplyingReport && IsFutureDate(date.Date)) ShowStatus(FutureDateMessage(date.Date), isError: true);
                 reservedNextJointNumber = history.GetNextJointNumber(date.Date, Header.CollectorNumber);
                 LoadMonthlyOpeningInputs(date.Date);
                 if (!isApplyingReport)
@@ -432,6 +438,8 @@ public partial class ReportViewModel : ViewModelBase
     }
     private void ValidateReport()
     {
+        if (!IsEditingHistoryReport && IsFutureDate(CurrentReportDate))
+            throw new InvalidOperationException(FutureDateMessage(CurrentReportDate));
         if (Equipment.HasDraft)
             throw new InvalidOperationException("Сначала добавьте оборудование или сохраните его изменения.");
         if (Problems.HasDraft)
