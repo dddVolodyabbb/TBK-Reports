@@ -12,17 +12,17 @@ public static class SpareChecks
         check(AppVersion.Number == "2.1" && AppVersion.Text.StartsWith("v2.1") && AppVersion.WindowTitle.StartsWith("ТБК Отчёт v2.1"),
             "version: the window title is built from Version.props");
         var standard = StandardSpares.Catalog;
-        check(standard.Length == 147 && standard.Select(part => part.Id).Distinct().Count() == standard.Length &&
+        check(standard.Length == 145 && standard.Select(part => part.Id).Distinct().Count() == standard.Length &&
               standard.Any(part => part.Article == "ТТ552-26") && standard.Any(part => part.Name.Contains("18х8,2х1")) &&
-              standard.Count(part => part.Manufacturer == "Технотрон") == 140 &&
+              standard.Count(part => part.Manufacturer == "Технотрон") == 138 &&
               standard.Count(part => part.Manufacturer == "Xionggu Electrical") == 7,
             "standard spares: the built-in catalogue is complete and has unique ids");
         var freshFile = Path.Combine(Path.GetTempPath(), $"tbk-spares-fresh-{Guid.NewGuid():N}", "zip.json");
         var fresh = new SpareStore(freshFile, standard);
-        check(fresh.Catalog.Count == 147 && fresh.Stock.Count == 0 && !File.Exists(freshFile),
+        check(fresh.Catalog.Count == 145 && fresh.Stock.Count == 0 && !File.Exists(freshFile),
             "standard spares: a fresh installation starts with the built-in catalogue");
         fresh.RemovePart(standard[0].Id);
-        check(new SpareStore(freshFile, standard).Catalog.Count == 146,
+        check(new SpareStore(freshFile, standard).Catalog.Count == 144,
             "standard spares: once the file exists, a deleted part does not come back");
         var root = Path.Combine(Path.GetTempPath(), $"tbk-spares-{Guid.NewGuid():N}");
         var zipFile = Path.Combine(root, "zip.json");
