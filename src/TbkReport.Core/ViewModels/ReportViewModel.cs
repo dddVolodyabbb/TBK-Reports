@@ -99,6 +99,8 @@ public partial class ReportViewModel : ViewModelBase
     public void BeginSettingsEdit()
     {
         PendingSparesAccounting = SparesAccounting;
+        pendingSparesFromStock = SparesFromStock;
+        NotifyPendingSparesSource();
         PendingCalculateByCount = CalculateByCount;
         PendingAutoExportExcel = AutoExportExcel;
         PendingAutoExportPdf = AutoExportPdf;
@@ -109,6 +111,8 @@ public partial class ReportViewModel : ViewModelBase
     public void DiscardSettingsEdit()
     {
         PendingSparesAccounting = SparesAccounting;
+        pendingSparesFromStock = SparesFromStock;
+        NotifyPendingSparesSource();
         PendingCalculateByCount = CalculateByCount;
         PendingAutoExportExcel = AutoExportExcel;
         PendingAutoExportPdf = AutoExportPdf;
@@ -125,9 +129,15 @@ public partial class ReportViewModel : ViewModelBase
         var warning = RefuseSparesAccountingIfShort();
         SavePendingMailSettings();
         defaults.SaveSettings(exportPath, PendingCalculateByCount, PendingAutoExportExcel, PendingAutoExportPdf, PendingTheme,
-            HasSpares ? PendingSparesAccounting : null);
+            HasSpares ? PendingSparesAccounting : null, HasSpares ? PendingSparesFromStock : null);
         Theme = PendingTheme;
-        if (HasSpares) SparesAccounting = PendingSparesAccounting;
+        if (HasSpares)
+        {
+            // With «Учёт ЗИП» on the source is «из наличия» and stays so after the accounting is switched off again.
+            pendingSparesFromStock = PendingSparesFromStock;
+            SparesAccounting = PendingSparesAccounting;
+            SparesFromStock = pendingSparesFromStock;
+        }
         if (calculateByCount != PendingCalculateByCount)
         {
             calculateByCount = PendingCalculateByCount;
@@ -956,7 +966,7 @@ public partial class ReportViewModel : ViewModelBase
             var warning = SaveSettings(path);
             ExportDirectory = path;
             if (warning is not null) ShowStatus(warning, isError: true);
-            else await ShowStatusAsync("Данные сохранены.");
+            else await ShowStatusAsync("Настройки сохранены.");
         }
         catch (Exception ex) { ShowStatus($"Не удалось сохранить настройки: {ex.Message}", isError: true); }
     }
@@ -1194,6 +1204,9 @@ public partial class ReportViewModel : ViewModelBase
         PendingTheme = Theme;
         SparesAccounting = storedDefaults.SparesAccounting;
         PendingSparesAccounting = SparesAccounting;
+        SparesFromStock = storedDefaults.SparesFromStock || storedDefaults.SparesAccounting;
+        pendingSparesFromStock = SparesFromStock;
+        NotifyPendingSparesSource();
         ApplyCalculationMode();
         Header.Load(storedDefaults.Header);
         Problems.Load(storedDefaults.Problems);

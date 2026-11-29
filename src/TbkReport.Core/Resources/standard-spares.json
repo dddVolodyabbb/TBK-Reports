@@ -1,5 +1,5 @@
 {
-    "Source":  "КДС Альфа изм. 3 (Технотрон); детали Xionggu Electrical — по кодам на упаковке",
+    "Source":  "КДС Альфа изм. 3 (Технотрон); детали Xionggu Electrical — по кодам на упаковке; детали CRC Evans — инвентаризация мастерской М300, номера по чертежам M-300-C",
     "Catalog":  [
                     {
                         "Id":  "0bdcf6fed04d4cc69f012a1813626fd3",
@@ -870,6 +870,726 @@
                         "Name":  "Центральная плата управления (2140–10)",
                         "Article":  "3168010003",
                         "Manufacturer":  "Xionggu Electrical"
+                    },
+                    {
+                        "Id":  "9fc80e03b85e42ab9fe84e99113921eb",
+                        "Name":  "Трубка лайнера направляющая, для горелки уменьшенной длины. M-300-B/-C — GUIDE TUBE (для сопла C-48627-4, короткое, стандартная стенка)",
+                        "Article":  "A-48632-1",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "c97791cc72224b23b045f94be70b8384",
+                        "Name":  "Узел роликового прижима привода подачи проволоки — PRESSURE ROLLER ASSEMBLY",
+                        "Article":  "E2A0037",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "b86f231e20f94a9298fc83964a1c559d",
+                        "Name":  "Быстрый разъём-вставка газового канала - 1/4 M Parker. Комплектует канал 4520101 интерфейса М-300-В/-C — FTTG, QUICK DISCONNECT MALE, 1/4 NPT FEM",
+                        "Article":  "X6F0096",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "c9890fc0d7044de1b3ec7c79e6e0f2ad",
+                        "Name":  "Быстрый разъём-гнездо газового канала - 1/4 NPT FEM. Комплектует канал 4520101 головочного комплекта кабелей М-300-C — FTTG, DISCONN 1/4 FEMALE PARKER",
+                        "Article":  "X6F0119",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "97718dc7b77641fbadc0b7c2969335c2",
+                        "Name":  "Винт — SCREW, HSFCHC 1/4-20 UNC x 1 G5NP (потайная головка под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635945",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "bfd55a4988d8425a86e9cbeee412b0b9",
+                        "Name":  "Винт — SCREW, HSHC #8-32 UNC x 1/2 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635470",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "855b4f66e83747d2bb0a10393339b469",
+                        "Name":  "Винт — SCREW, SBHM #8-32 UNC x 1/2 SS (полукруглая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635207",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "df5417d853144983a3795d8ac27992db",
+                        "Name":  "Винт — SCREW, SBHM #6-32 UNC x 3/8 SS (полукруглая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635799",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "fbd75951039146d3bf44d1b740ce8407",
+                        "Name":  "Винт — SCREW, HSHC 1/4-20 UNC x 3/4 G5NP (цилиндрическая головка под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635739",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "cb10b6623e87431aa16af584d84fc8d6",
+                        "Name":  "Винт — SCREW, HSHC #10-32 UNF x 7/8 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635192",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "d09d94cad9764f4780e1804cd85c4633",
+                        "Name":  "Винт — SCREW, HSHSS 3/8-16 x .500 OD x .500 L (винт с буртиком (плечевой) под шестигранник)",
+                        "Article":  "3636986",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "0c595448e976447b807e0e31c9624309",
+                        "Name":  "Винт — SCREW, SBHM #8-32 x .375 SS (полукруглая головка под шестигранник, нерж. сталь)",
+                        "Article":  "3635454",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "de93e693eef04014978c2aa180be1431",
+                        "Name":  "Винт — SCREW, CPHSS #8-32 UNC x 3/8 G5NP (установочный (без головки) под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635110",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "72e265a01fec4358965bdc35f3ee3075",
+                        "Name":  "Винт — SCREW, CPHSS #8-32 UNC x 3/16 G5NP (установочный (без головки) под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635991",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "a7bbb13ab5af462385cf0a7aaaad9f02",
+                        "Name":  "Винт — SCREW, HSHC #6-32 UNC x 1/4 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635128",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "6b06312d7f534b87b6d0c132168e7675",
+                        "Name":  "Винт — SCREW, SBHM #6-32 UNC x 3/8 NYLON (полукруглая головка под шестигранник, дюймовая резьба, нейлон)",
+                        "Article":  "3636988",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "d632f49b4c094d8eae769cbb8b25d0e6",
+                        "Name":  "Винт — SCREW, HSHC 1/4-20 UNC x 1/2 G5NP (цилиндрическая головка под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635196",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "4a0de0c072824874b13a3b8ff3091f92",
+                        "Name":  "Винт — SCREW, SBHM #6-32 UNC x 1/4 SS (полукруглая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635967",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "75cf109c5bd541cf8c6683a3c6c01d2a",
+                        "Name":  "Винт — SCREW, CPHSS 1/4-20 UNC x 1/4 G5NP (установочный (без головки) под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635800",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "7ccd970aa0634e2abc3e0e9292850414",
+                        "Name":  "Винт — SCREW, HSHC #10-32 UNF x 1 1/4 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635743",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "fef08015988142fcae36166155c8836d",
+                        "Name":  "Винт — SCREW, HSHC #10-32 UNF x 3/4 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635745",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "d52c08faffe742dbb8218e147ca7720b",
+                        "Name":  "Винт — SCREW, HSHSS #10-24 UNC x 1/2\" L (винт с буртиком (плечевой) под шестигранник, дюймовая резьба)",
+                        "Article":  "3636264",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "cee80c3e21584fc89f9266630989b5e6",
+                        "Name":  "Винт — SCREW, HSHC #4-40 UNC x 3/8 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635198",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "97606a65b5224d7ca7092563f69597d6",
+                        "Name":  "Винт — SCREW, CPHSS #10-32 UNF x 1/2 SS (установочный (без головки) под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635468",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "de346a257af14ab48fe78263d3a7eeac",
+                        "Name":  "Винт — SCREW #9204-0101 (тормоз катушки X2K0008; резьба/длина на чертеже не указаны)",
+                        "Article":  "E6B0016",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "4f755258d61e4ca999b44569d47a5d2b",
+                        "Name":  "Винт — SCREW, HSHC 3/8-16 UNC x 1 G5NP (цилиндрическая головка под шестигранник, дюймовая резьба, сталь кл. 5, никель)",
+                        "Article":  "3635712",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "d86b9a8938944a10b7ffcbda1f2282b2",
+                        "Name":  "Винт — SCREW, HSFCHC #4-40 UNC x 1/2 SS (потайная головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3636020",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "7677891f46b0438db0e4bd93fcfb155e",
+                        "Name":  "Винт — SCREW, HSHC #8-32 UNC x 3/8 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635740",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "66b0eea0f1334f35a510e99e51683a1e",
+                        "Name":  "Винт — SCREW, HSHC #6-32 UNC x 1 SS (цилиндрическая головка под шестигранник, дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635212",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "632a90ed760d44cdbce204159368ffb6",
+                        "Name":  "Винт — SCREW, HSHC #8-32 x 5/8 SS (цилиндрическая головка под шестигранник, нерж. сталь)",
+                        "Article":  "3635213",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "985016e05d644db4b720f902e9bab034",
+                        "Name":  "Винт вертикальной регулировки положения горелки (по высоте). M-220/M-300-B/-C — VERTICAL ADJUST SHAFT",
+                        "Article":  "B-48612",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "840d71c17e0c4b6182ac6d671d32082a",
+                        "Name":  "Винт горизонтальной регулировки положения горелки (по оси трубы, поперёк шва). M-200/M-300-B/-C — SCREW, HORIZONTAL LEAD (B10265)",
+                        "Article":  "E2M0491",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "bdddf73e0cfc460f87119830f587084b",
+                        "Name":  "Втулка винта регулировки вертикального положения горелки — BEARING, FLANGE (FB-57-4)",
+                        "Article":  "E2B0032",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "31a1944943ac46278071a54255323a32",
+                        "Name":  "Втулка механизма вертикальной регулировки положения горелки — BEARING, BUSHING (B57-3)",
+                        "Article":  "X2B0422",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5ec1430e2529456481ab6f15497dad8d",
+                        "Name":  "Втулка проставка — BRG, VH (A9540)",
+                        "Article":  "E2B0010",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "c239bfbde67541ff896bdca82e975b47",
+                        "Name":  "Втулка резьбовая ввода лайнера в горелку. M-300-B/-C — WIRE INLET STUD",
+                        "Article":  "A-48630",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5165448b47ed4ae6b77846af92bba787",
+                        "Name":  "Втулка тефлон — BEARING, TEFLON FLANGE (B15-7)",
+                        "Article":  "X2B0377",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "c0d230b46ceb4a4a98b7a4da26c6b410",
+                        "Name":  "Гайка — NUT, LHS 1/2-13 UNC NP (дюймовая резьба)",
+                        "Article":  "3635319",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "c8eab948de3047ea825f834aa99bc749",
+                        "Name":  "Гайка — NUT, LHS 3/8-24 UNF SS (дюймовая резьба, нерж. сталь)",
+                        "Article":  "3635166",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "f8b788029e814c32b5921c2a3b71eca9",
+                        "Name":  "Гайка — NUT, LHS 5/16-24 UNF P (дюймовая резьба)",
+                        "Article":  "3635335",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "32f5a54a0f524eb5a912b7d2ca915e00",
+                        "Name":  "Гайка — NUT, H 7/16-14 UNC P (дюймовая резьба)",
+                        "Article":  "3635342",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "ee7fa302da83415f9922720869e7844a",
+                        "Name":  "Гайка — NUT, LHS #8-32 NP",
+                        "Article":  "3635035",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "675030b76a6d4eccbb1414a6c9cddc08",
+                        "Name":  "Гайка — BRASS NUT 7/16-20 UNF",
+                        "Article":  "X2Z7145",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "3f90c26b40bf459f9f8ec7226c19b174",
+                        "Name":  "Гайка — NUT, LHS 3/8-16 UNC NP (дюймовая резьба)",
+                        "Article":  "3635356",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "6456a4b493964ca89d85abfe3b370216",
+                        "Name":  "Гайка-фиксатор наконечника в цанге. M-300-B/-C — NUT, TUBE, HOT & CAP (A-1826)",
+                        "Article":  "I2M0773",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "a831b318cdb94d4498110a6886ca7af6",
+                        "Name":  "Держатель предохранителя (черт. D148122, поз. 7) блока питания. M-300-C — HOLDER, FUSE (блок питания CE 24VDC D220824)",
+                        "Article":  "W3C0001",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "b5fc8cb5ee284ac0a6e95975092f8a47",
+                        "Name":  "Заглушка — PLUG, HOLE",
+                        "Article":  "E3P0001",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "7bd539cfe78a4f30a7694b741a3ab0b0",
+                        "Name":  "Замок фиксации катушки на шпинделе. M-200/M-220/M-300-B/-C — RETAINER, SPOOL (#2360-501)",
+                        "Article":  "E6B0032",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "17252483fd07476096a31a156e060818",
+                        "Name":  "Изолятор-втулка горелки (со стороны дуги). M-300-B/-C — INSULATOR, TOP FLUX CORE WELDING (A-9199)",
+                        "Article":  "E3I0010",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "88a5e4eb1c224b05abf937d79e6ec59f",
+                        "Name":  "Изолятор-шайба горелки (со стороны оператора). M-300-B/-C — INSULATOR, BOTTOM FLUX CORE (A-9200)",
+                        "Article":  "E3I0009",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "6adcd61eedd34b0b956738eb6be05b58",
+                        "Name":  "Кабель — CABLE, AUX STOP CONNECTOR TO STOP SWITCH",
+                        "Article":  "C220777",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "e74a86f981e244f996b5d1bd64fdca8b",
+                        "Name":  "Кабель — CABLE, TRAVEL MOTOR CONNECTOR TO TRAVEL MOTOR, P-250, 23\"",
+                        "Article":  "C220442-23",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "047e3a52d38142d8950b6632532d60b4",
+                        "Name":  "Кабель — CABLE, TRAVEL MOTOR CONNECTOR TO TRAVEL MOTOR, M-300, 31\"",
+                        "Article":  "C220442-31",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "c081f000de9245a39feca785ab2255bb",
+                        "Name":  "Клапан газовый (черт. D148122) блока питания — VALVE, GAS SOL 24VDC AIR-DRECO",
+                        "Article":  "X4E5005",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "73ae5c77eb8245e985ce840712c0315b",
+                        "Name":  "Кожух катушки — COVER, WIRE SPOOL (B-9670)",
+                        "Article":  "E1E0002",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "423ccb5e77d14966a6915c80ae461185",
+                        "Name":  "Кольцо — BEARING, THRUST RACE (TRA-2031)",
+                        "Article":  "X2B0349",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "eeff80480418408890479abca50a14f5",
+                        "Name":  "Кольцо стопорное — RING, RETAINING, EXT, TRUARC (5160-39)",
+                        "Article":  "X2F0055",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "7f5f55ae59be460ca02e9f202cecbb32",
+                        "Name":  "Кольцо стопорное — RING, RETAINING EXTERNAL .313 x .025 x .290 (5100-31)",
+                        "Article":  "6334055",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5015fde48c9345ffa83433cb899e2b41",
+                        "Name":  "Кольцо уплотнительное — SEAL, O-RING 1/2\" x 1/16\" VITON (2-014)",
+                        "Article":  "S4S0001",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "714369ddec4345c9a3395cdbe1e170a6",
+                        "Name":  "Кольцо уплотнительное для лайнера в горелке. M-300-B/-C — SEAL, O RING (2-010N674-70)",
+                        "Article":  "X4S0250",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "f3bde678c66547aea3fbfd5dfb63483e",
+                        "Name":  "Коробка пластиковая привода подачи проволоки. M-300-B/-C — HOUSING, WIRE DRIVE WHEEL EXTERNAL (A-3035)",
+                        "Article":  "X2M0069",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "06f355d939ae477ba299e66bb563a0ac",
+                        "Name":  "Корпус мотора — MOTOR COVER",
+                        "Article":  "B148003",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5af42e614abe47708f290f6c6b9a7ef2",
+                        "Name":  "Кронштейн — PIVOT BLOCK (C48189)",
+                        "Article":  "E2M0726",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "e6cc43283230479085364effe6626e3f",
+                        "Name":  "Крышка. M-300-C — COVER, DUST, DB-9 LANYARD ASSEMBLY",
+                        "Article":  "A220684",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "7a169d597a6e4e4eb93501cfa2b8b6ed",
+                        "Name":  "Маховик — KNOB (A9123)",
+                        "Article":  "E6A0007",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "255c46daa858477c87c03e79a5678680",
+                        "Name":  "Мотор OSC — MOTOR/GEARBOX ASSEMBLY, APEX 13MM",
+                        "Article":  "C201301",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5f362f63a6cd4350a6f326d4ab2f8fce",
+                        "Name":  "Наконечник — CONTACT TIP B-10989-3: проволока .052, отверстие .064, длина \"B\" 2.000",
+                        "Article":  "E7T0038",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "231e8bd759bd4279a55d003919a583f1",
+                        "Name":  "Наконечник — CONTACT TIP B-10989-7: проволока .052, отверстие .064, длина \"B\" 2.500",
+                        "Article":  "E7T0028",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "2fff60c0c37149968ff36087ba7986af",
+                        "Name":  "Панель контроллера лицевая эластичная. M-300-C — COVER, ELASTOMERIC, M-300-C, WH",
+                        "Article":  "D220791",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "da6ece8b9a9f4a5998fc2f05fef02bd7",
+                        "Name":  "Панель сенсорных переключателей контроллера М-300-С — PANEL, P-250 PUSH BUTTON SWITCH FRAME MODIFICATION",
+                        "Article":  "B220642",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "916e6146845941538ebf00ec53c84452",
+                        "Name":  "Печатная плата (черт. D148122) входная. Применяется для блока питания D148122 головки М-300-В в количестве 1 штука. В сборе с двумя колодками-гнёздами входным и выходным — PCB ASSEMBLY, TERMINAL BOARD",
+                        "Article":  "C220817",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "a7dfe28c0b87461aa06d1c9bd4227b83",
+                        "Name":  "Пластина защитная — GUARD, SPOOL COVER, M-200, M-220",
+                        "Article":  "B48935",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "4f5358f92c1e48aebed90bd125b68951",
+                        "Name":  "Пластина прижимная холостого ролика подачи проволоки. M-300-B/-C — PRESSURE ROLLER SPRING (A-1683)",
+                        "Article":  "E2N0016",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "d350b3fdeb544e0fbbb8daf68dc3857a",
+                        "Name":  "Плата 4-х осевая, управление всеми двигателями в контроллере М-300-С. Вместо C220637 — PCB ASSEMBLY, 4 AXIS MOTION CONTROL, M-300-C",
+                        "Article":  "B254002",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "455a0ea8f6924599bba0efa93d933e38",
+                        "Name":  "Плата материнская в контроллере M-300-C. Вместо C220639 — PCB ASSEMBLY, CONTROL PANEL, M-300-C",
+                        "Article":  "B254003",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "51c72afc975c45dfb3780e569c13c9a2",
+                        "Name":  "Плата печатная — HEATSINK ASSEMBLY, P-250 TRAVEL POWER DRIVER",
+                        "Article":  "B220667",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "f309137527f44175b9c2c5e14b6f4aec",
+                        "Name":  "Плата управления перемещением головки. M-300-C — TRAVEL POWER DRIVER BOARD D.C.",
+                        "Article":  "C220666",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "bf026fb88fe84005aa7df1cd3be74829",
+                        "Name":  "Подшипник — BEARING, ROLLER THRUST (NTA-2031)",
+                        "Article":  "X2B0348",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "73d5ca11a0594771a09b42eb549d4c1f",
+                        "Name":  "Подшипник — BRG, BALL MRC (201ZZ)",
+                        "Article":  "X2B0282",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "1adf6e31920a438b98fe7b12cfc79b0e",
+                        "Name":  "Подшипник — BRG. R4FFM MRC (подшипник узла прижимного ролика E2A0037)",
+                        "Article":  "1460266",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "bc0f83c48ffa4be7a510c7f0dfc0b309",
+                        "Name":  "Подшипник — BRG, BALL 1460-456 (R6ZZ)",
+                        "Article":  "E2B0004",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "d54abfeb3cd94dbd8582ac8345f09db9",
+                        "Name":  "Подшипник — BRG, BALL (SFR-4FF)",
+                        "Article":  "X2B0027",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "dcc0b4512fc4479785896c2b9c152eb6",
+                        "Name":  "Подшипник — BRG, BALL, REALI SLIM, KAYDON (KA025CP0)",
+                        "Article":  "X2B0295",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "9bc240cc185b4a7b9874e0f74aecd325",
+                        "Name":  "Ползун — STABILIZER BEARING (A9548)",
+                        "Article":  "E2B0012",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "3481de8ed4ce4a00a0db96b0c091e41a",
+                        "Name":  "Половина ролика подачи проволоки. Насечка с одной стороны. M-300-B/-C — WHEEL, WIRE DRIVE, .035-.062 (A9917)",
+                        "Article":  "E2W0008",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5bdf63be99774889ba4eddb23a422064",
+                        "Name":  "Потенциометр 3340877 регулировки скорости перемещения каретки в сборе с тремя проводами и с разъёмом. M-300-B/-C — CABLE, TRAVEL ADJUST POT, P-250/P-260",
+                        "Article":  "B220711",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "ef246f4f45614b5e8888718ee2f25d16",
+                        "Name":  "Проставка между половинками составного ролика подачи проволоки — SHIM, SPACER",
+                        "Article":  "X2D0115",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "e322983a280542b8812c29423220e6a8",
+                        "Name":  "Радиатор. M-300-B/-C — HEATSINK ASSY, 1 CHANNEL STEPPER MOTOR DRIVER",
+                        "Article":  "B220772",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "fdd77e02064144b5bd66848fc664c158",
+                        "Name":  "Разъём кабельный \"вставка\", 7 pin — CONN, MS3106E16S-1P (MALE)",
+                        "Article":  "X3P0010",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "9d223a004ffe40d296d9f96290091bdc",
+                        "Name":  "Разъём кабельный \"вставка\", 7 pin — CONNECTOR, INLINE RECEPTACLE, MALE 7 PIN STRAIGHT W/CLAMP (MS3101F16S-1P)",
+                        "Article":  "3333383",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "f87afba59a1b40808990ce34261dacc0",
+                        "Name":  "Рукоятка потенциометра регулировки скорости перемещения/скорости подачи проволоки на контроллере M-300-C — KNOB, 1/4 IN. SHAFT, BLACK, FOR PENDANT (PKG70B-1/4)",
+                        "Article":  "3336831",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "a9a4b246d850437e990724111d2dee9b",
+                        "Name":  "Рычаг фиксации X-центрика — ECCENTRIC CRANK (B-2203)",
+                        "Article":  "E2M0076",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "399f0ce3a84949d997b6b67281dcfdc7",
+                        "Name":  "СКР LDC-70 (Мама) — CONN, FEMALE DINSE, RED, 1/0-2/0 LDC-70 (05447)",
+                        "Article":  "3332462",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "848add4e639248a29a380d23211e7edf",
+                        "Name":  "СКР LDC-70 (Папа) — CONN, MALE DINSE, RED, 1/0-2/0, FOR POWER SOURCE LDP-70 (05314)",
+                        "Article":  "3332458",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "5248e451729248049791049075d316c5",
+                        "Name":  "Сопло — NOZZLE, BRASS W/FIBERGLASS INSERT, 3/4 HOLE (9502)",
+                        "Article":  "E7G7001",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "06e06e494ff14b479a70a88883da4ca4",
+                        "Name":  "Тормоз катушки — HUB, REEL (узел тормоза катушки 10 lb X2K0008, черт. B48126)",
+                        "Article":  "B48585",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "7d92c442978e4577a43f5141f95cf2ac",
+                        "Name":  "Трубка лайнера направляющая, для горелки нормальной длины. M-300-B/-C — GUIDE TUBE (для сопла C-48627-8, средняя длина, толстая стенка)",
+                        "Article":  "A-48632-2",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "ceb2f9ae59784e87af27a4da2131cb97",
+                        "Name":  "Трубка лайнера направляющая, для горелки увеличенной длины. M-300-B/-C — GUIDE TUBE (для сопла C-48627-12, длинное, спец. применение)",
+                        "Article":  "A-48632-3",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "4b6ac743ae6c4806b2c04992c17bf3a9",
+                        "Name":  "Уплотнитель катушки. M-300-C — BUSHING, WIRE DRIVE WHEEL (A9916)",
+                        "Article":  "E2M0374",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "0c891d0aa6c7477d906f4c6b8e048d99",
+                        "Name":  "Фиксатор на лайнер Б/У — RETAINER, BOWDEN TUBE (A10347)",
+                        "Article":  "E2M0543",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "dd7f72279189495e85a3488a4828d6f2",
+                        "Name":  "Фитинг газовый — NUT, RH MALE CONN. 14A",
+                        "Article":  "X4F0002",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "4e5652d670a1493f9b368e27423c3933",
+                        "Name":  "Фитинг газовый — INSERT, BARBED BALL 8RT-323",
+                        "Article":  "X2F0074",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "2d7934007499487e993943b63b1fd17b",
+                        "Name":  "Фитинг угловой — FTTG, ELL 90 DEG ST. 1/8 NPT",
+                        "Article":  "X6F0134",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "b4b9ebbc6b5e45d0b7a77bcd5a4b56e6",
+                        "Name":  "Фиттинг с накидной гайкой и с упорным ёршиком, латунный. Комплектует канал 4520101 интерфейса М-300-В/-C — FTTG, FEM. 45 FLARE SWIVEL / #4 HOSE BARB, BRASS",
+                        "Article":  "X6F0130",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "71d11dc6430c4d0eb2b387c2c33c074b",
+                        "Name":  "Фиттинг-проставка латунный. Комплектует канал 4520101 интерфейса М-300-В/-C — FTTG, MALE PIPE/HOSE 1/4\" BRASS",
+                        "Article":  "X6F0050",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "f607f8078b0445f4bbfcafe51265380e",
+                        "Name":  "Хомут — COLLAR, THREADED (TC14-14F)",
+                        "Article":  "X6B5088",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "f2893bb1fb5e464fb654630d901c7bc9",
+                        "Name":  "Цанга горелки, средней длины. M-300-B/-C — TORCH BODY (сопло C-48627-8, средняя длина, толстая стенка)",
+                        "Article":  "B-48628-2",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "41d83da36fdb43a5a1674c15bb76d479",
+                        "Name":  "Цанга горелки, удлинённая. M-300-B/-C — TORCH BODY (сопло C-48627-12, длинное, спец. применение)",
+                        "Article":  "B-48628-3",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "bfdd951b8a3e45c9a79e29c4e44f0f6b",
+                        "Name":  "Цанга горелки, укороченная. M-300-B/-C — TORCH BODY (сопло C-48627-4, короткое, стандартная стенка)",
+                        "Article":  "B-48628-1",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "22358208f04d48ecabe1b094e2ac05be",
+                        "Name":  "Шайба — SHIM (SS2-80)",
+                        "Article":  "X2D0109",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "252bff99bc57492f8fe06dca19d06340",
+                        "Name":  "Шайба — WASHER, NP #8 NP",
+                        "Article":  "3635930",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "b8632bd544be42bfac30615aac17333d",
+                        "Name":  "Шайба — WASHER, HSL #8 NP (пружинная (гровер))",
+                        "Article":  "3635931",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "e6e5953b214b4b9290759d1f14637006",
+                        "Name":  "Шайба — WASHER, WP 1/2 NP",
+                        "Article":  "3635904",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "de103b7aacf4428c81516560be4944fe",
+                        "Name":  "Шайба — WASHER, NP #6 NYLON (нейлон)",
+                        "Article":  "3636280",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "35aa312266a341efba92a39dc439b375",
+                        "Name":  "Шайба — D-WASHER #2360-0952 (тормоз катушки X2K0008)",
+                        "Article":  "E6B0018",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "13ab4d08c1fc42cfa3de6e6996e8a457",
+                        "Name":  "Шайба — WASHER, WP 5/16 SS (нерж. сталь)",
+                        "Article":  "3635074",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "dcb8cd3af1dd431886ba0c390e62ee71",
+                        "Name":  "Шайба плоская — WASHER, PLAIN",
+                        "Article":  "A-48631",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "6de5f7090f2446f4acacaef426ef59d2",
+                        "Name":  "Шайба под ведущий ролик перемещения головки — WASHER, DRIVE WHEEL (A-3055)",
+                        "Article":  "E2D0005",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "888f15ef77d84557938a177dd20fe5a2",
+                        "Name":  "Шайба. M-300-C — WIRE DRIVE WASHER (A-1526)",
+                        "Article":  "X2D0080",
+                        "Manufacturer":  "CRC Evans"
+                    },
+                    {
+                        "Id":  "46d24c07931f4fe08e2ad329a339ed33",
+                        "Name":  "Щиток — COVER, SPATTER CW",
+                        "Article":  "B48609",
+                        "Manufacturer":  "CRC Evans"
                     }
                 ]
 }

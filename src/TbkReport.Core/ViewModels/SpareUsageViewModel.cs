@@ -20,7 +20,8 @@ public sealed record SpareChoice(string PartId, string Name, string Article, int
 }
 
 /// <summary>
-/// Spare parts (ЗИП) used in one shift, always chosen from «В наличии». With «Учёт ЗИП» on, a line is accepted only
+/// Spare parts (ЗИП) used in one shift, chosen from the catalogue or from «В наличии» (a setting; with «Учёт ЗИП» on
+/// always «В наличии»). With «Учёт ЗИП» on, a line is accepted only
 /// when the stock covers it, so the check happens at once, when the line is added to the report. With it off, nothing
 /// is checked and no numbers are shown: the usage is only recorded with the report.
 /// </summary>
@@ -29,7 +30,7 @@ public partial class SpareUsageViewModel : ViewModelBase
     public ObservableCollection<SpareUsage> Items { get; } = new();
     public ObservableCollection<SpareChoice> Choices { get; } = new();
     [ObservableProperty] private SpareChoice? selectedChoice;
-    /// <summary>Narrows <see cref="Choices"/> by name or article; a single match is selected at once.</summary>
+    /// <summary>Narrows <see cref="Choices"/> by name or article; the part is then tapped in the list.</summary>
     [ObservableProperty] private string choiceSearch = "";
     /// <summary>The search finds nothing (a part chosen earlier may still be listed).</summary>
     public bool HasNoMatches => hasStock && matchCount == 0;
@@ -55,13 +56,19 @@ public partial class SpareUsageViewModel : ViewModelBase
     /// <summary>Whether this report's usage is checked against the stock (accounting on and the report from the stock date on).</summary>
     public Func<bool>? ChecksStock { get; set; }
 
-    /// <summary>Parts always come from «В наличии»; the accounting only decides whether the stock is reduced and checked.</summary>
-    public bool ChoosesFromStock => Store is not null;
+    /// <summary>
+    /// Where parts are offered from: true — «В наличии», false — the whole catalogue («Комплектующие»). Set by the
+    /// report from the settings (with «Учёт ЗИП» on always «В наличии»); not set — the catalogue.
+    /// </summary>
+    public Func<bool>? FromStock { get; set; }
+
+    /// <summary>The accounting only decides whether the stock is reduced and checked; the source is a setting.</summary>
+    public bool ChoosesFromStock => Store is not null && FromStock?.Invoke() == true;
     public string Hint => Store?.AccountingEnabled == true
         ? "Что израсходовано за смену. Количество сразу сверяется с наличием, а списывается при сохранении отчёта."
         : "Что израсходовано за смену. Учёт ЗИП выключен: расход записывается в отчёт, но из наличия не вычитается.";
-    public string SearchPlaceholder => "Найти в наличии";
-    public string ChoicePlaceholder => "Выберите из наличия";
+    public string SearchPlaceholder => ChoosesFromStock ? "Найти в наличии" : "Найти в справочнике";
+    public string ChoicePlaceholder => ChoosesFromStock ? "Выберите из наличия" : "Выберите из справочника";
 
     public bool HasItems => Items.Count > 0;
     public bool HasChoices => Choices.Count > 0;
@@ -131,8 +138,9 @@ public partial class SpareUsageViewModel : ViewModelBase
                              SpareSearch.Matches(ChoiceSearch, choice.Name, choice.Article))
                          .OrderBy(choice => choice.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(choice => choice.Article))
                 Choices.Add(choice);
-            SelectedChoice = Choices.FirstOrDefault(choice => choice.PartId == selectedId) ??
-                (Choices.Count == 1 && ChoiceSearch.Trim().Length > 0 ? Choices[0] : null);
+            // A single match is not chosen by itself: choosing an item in the open list moves the focus into the list,
+            // which took the caret out of the search and closed the keyboard on Android. The user taps the part.
+            SelectedChoice = Choices.FirstOrDefault(choice => choice.PartId == selectedId);
         }
         finally { refreshingChoices = false; }
         OnPropertyChanged(nameof(HasChoices));

@@ -49,21 +49,13 @@ internal sealed class KeyboardAwareScrollController
     /// A spare part list with its search field above it. The page first slides smoothly so the field is at the top of
     /// the screen, and only then the list opens, with the room below it: a tap on the list is held back until the
     /// page is there; a tap on the search field brings the search field to the top (typing then opens the list right
-    /// under it). The open list is as wide as its field, so long and short names do not change its width.
+    /// under it). (The open list keeps its field's width: SearchDropDown.)
     /// </summary>
     public void AttachSpareList(ComboBox list, TextBox search)
     {
+        // The popup's width is kept to the field's by SearchDropDown (shared with Windows); here it is only looked up.
         Popup? popup = null;
-        list.TemplateApplied += (_, e) =>
-        {
-            if (e.NameScope.Find<Popup>("PART_Popup") is not { } found) return;
-            popup = found;
-            found.Width = list.Bounds.Width;
-        };
-        list.PropertyChanged += (_, args) =>
-        {
-            if (args.Property == Visual.BoundsProperty && popup is not null) popup.Width = list.Bounds.Width;
-        };
+        list.TemplateApplied += (_, e) => popup = e.NameScope.Find<Popup>("PART_Popup");
         // Tunnel: before the ComboBox itself opens the list on the same tap. A swipe of the page that started on
         // the field is not a tap and opens nothing.
         Point? pressedAt = null;

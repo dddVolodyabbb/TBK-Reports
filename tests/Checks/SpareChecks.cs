@@ -12,17 +12,18 @@ public static class SpareChecks
         check(AppVersion.Number == "2.2" && AppVersion.Text.StartsWith("v2.2") && AppVersion.WindowTitle.StartsWith("ТБК Отчёт v2.2"),
             "version: the window title is built from Version.props");
         var standard = StandardSpares.Catalog;
-        check(standard.Length == 145 && standard.Select(part => part.Id).Distinct().Count() == standard.Length &&
+        check(standard.Length == 265 && standard.Select(part => part.Id).Distinct().Count() == standard.Length &&
               standard.Any(part => part.Article == "ТТ552-26") && standard.Any(part => part.Name.Contains("18х8,2х1")) &&
               standard.Count(part => part.Manufacturer == "Технотрон") == 138 &&
-              standard.Count(part => part.Manufacturer == "Xionggu Electrical") == 7,
+              standard.Count(part => part.Manufacturer == "Xionggu Electrical") == 7 &&
+              standard.Count(part => part.Manufacturer == "CRC Evans") == 120 && standard.Any(part => part.Article == "E7T0038"),
             "standard spares: the built-in catalogue is complete and has unique ids");
         var freshFile = Path.Combine(Path.GetTempPath(), $"tbk-spares-fresh-{Guid.NewGuid():N}", "zip.json");
         var fresh = new SpareStore(freshFile, standard);
-        check(fresh.Catalog.Count == 145 && fresh.Stock.Count == 0 && !File.Exists(freshFile),
+        check(fresh.Catalog.Count == 265 && fresh.Stock.Count == 0 && !File.Exists(freshFile),
             "standard spares: a fresh installation starts with the built-in catalogue");
         fresh.RemovePart(standard[0].Id);
-        check(new SpareStore(freshFile, standard).Catalog.Count == 144,
+        check(new SpareStore(freshFile, standard).Catalog.Count == 264,
             "standard spares: once the file exists, a deleted part does not come back");
         var root = Path.Combine(Path.GetTempPath(), $"tbk-spares-{Guid.NewGuid():N}");
         var zipFile = Path.Combine(root, "zip.json");
@@ -128,6 +129,9 @@ public static class SpareChecks
         var editor = new MainViewModel(history, new ReportDefaultsStore(Path.Combine(root, "settings.json")),
             new ReportDraftStore(Path.Combine(root, "draft.json")), spares: store);
         check(!editor.SparesAccounting && !store.AccountingEnabled, "spares: the accounting is off after installation");
+        check(!editor.SparesFromStock && !editor.First.Spares.ChoosesFromStock && editor.CanChooseSparesSource &&
+              editor.First.Spares.Choices.Count == store.Catalog.Count && store.Catalog.Count != store.Stock.Count,
+            "spares source: after installation the shift offers the whole catalogue");
         editor.BeginSettingsEdit();
         editor.PendingSparesAccounting = true;
         editor.SaveSettings(Path.Combine(root, "Exports"));
@@ -168,8 +172,9 @@ public static class SpareChecks
         first.AddOrSaveCommand.Execute(null);
         check(first.Items.Count == 1 && first.Items[0].Quantity == 3, "spares in shift: the same part is kept as one line");
         first.ChoiceSearch = "сопло";
-        check(first.Choices.Count == 1 && first.SelectedChoice?.PartId == nozzle.Id && !first.HasNoMatches,
-            "spares in shift: search narrows the stock list and picks a single match");
+        check(first.Choices.Count == 1 && first.Choices[0].PartId == nozzle.Id && first.SelectedChoice is null && !first.HasNoMatches,
+            "spares in shift: search narrows the stock list; a single match is not chosen by itself (the focus stays in the search)");
+        first.SelectedChoice = first.Choices[0];
         first.ChoiceSearch = "zzz";
         check(first.HasNoMatches && !first.IsStockEmpty && first.SelectedChoice?.PartId == nozzle.Id,
             "spares in shift: the chosen part stays while the search finds nothing");
@@ -269,7 +274,34 @@ public static class SpareChecks
         editor.SparesAccounting = false;
         check(first.Choices.Count == store.Stock.Count && first.Choices.All(choice => !choice.ShowAvailable) &&
               !first.IsStockEmpty && first.Hint.Contains("выключен"),
-            "spares off: the shift still offers only «В наличии», without stock numbers");
+            "spares off: after the accounting the shift keeps offering «В наличии», without stock numbers");
+        // «Детали в расходе ЗИП»: the catalogue or «В наличии»; with the accounting on always «В наличии».
+        check(editor.SparesFromStock && editor.PartsComeFromStock && first.ChoosesFromStock &&
+              first.SearchPlaceholder == "Найти в наличии" &&
+              new ReportDefaultsStore(Path.Combine(root, "settings.json")).Load()?.SparesFromStock == true,
+            "spares source: switching the accounting on also set and stored «Из наличия»");
+        editor.BeginSettingsEdit();
+        editor.PendingSparesAccounting = true;
+        editor.PendingSparesFromCatalog = true;
+        check(editor.PendingSparesFromStock && !editor.PendingSparesFromCatalog && !editor.CanChooseSparesSource,
+            "spares source: while «Учёт ЗИП» is on in the settings the source stays «Из наличия»");
+        editor.PendingSparesAccounting = false;
+        check(editor.CanChooseSparesSource && editor.PendingSparesFromStock, "spares source: with «Учёт ЗИП» off it can be chosen");
+        editor.PendingSparesFromCatalog = true;
+        editor.SaveSettings(Path.Combine(root, "Exports"));
+        check(!editor.SparesAccounting && !editor.SparesFromStock && !first.ChoosesFromStock &&
+              first.Choices.Count == store.Catalog.Count && first.Choices.All(choice => !choice.ShowAvailable) &&
+              first.SearchPlaceholder == "Найти в справочнике" && first.ChoicePlaceholder == "Выберите из справочника" &&
+              !first.IsStockEmpty && new ReportDefaultsStore(Path.Combine(root, "settings.json")).Load()?.SparesFromStock == false,
+            "spares source: «Из справочника» offers the whole catalogue and is stored");
+        check(new MainViewModel(history, new ReportDefaultsStore(Path.Combine(root, "settings.json")),
+                  new ReportDraftStore(Path.Combine(root, "source-draft.json")), spares: new SpareStore(zipFile)) is { SparesFromStock: false } restarted &&
+              !restarted.First.Spares.ChoosesFromStock, "spares source: the choice is restored on the next start");
+        editor.BeginSettingsEdit();
+        editor.PendingSparesFromStock = true;
+        editor.SaveSettings(Path.Combine(root, "Exports"));
+        check(editor.SparesFromStock && first.Choices.Count == store.Stock.Count && first.ChoosesFromStock,
+            "spares source: «Из наличия» without the accounting offers only «В наличии»");
         var offDate = new DateTime(2026, 3, 11);
         fillHeader(editor);
         editor.ReportDate = new DateTimeOffset(offDate);

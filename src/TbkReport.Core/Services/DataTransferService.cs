@@ -28,9 +28,9 @@ public sealed record TransferSelection(
 }
 
 // Theme is optional: backups made before it existed keep the current theme on import.
-// SparesAccounting is optional like Theme: older backups keep the current value.
+// SparesAccounting and SparesFromStock are optional like Theme: older backups keep the current value.
 public sealed record TransferSettings(bool CalculateByCount, bool AutoExportExcel, bool AutoExportPdf, AppTheme? Theme = null,
-    bool? SparesAccounting = null);
+    bool? SparesAccounting = null, bool? SparesFromStock = null);
 public sealed record TransferHeader(
     string Customer,
     string Project,
@@ -108,7 +108,8 @@ public sealed class DataTransferService(ReportHistoryStore history, ReportDefaul
                 saved?.AutoExportExcel ?? false,
                 saved?.AutoExportPdf ?? false,
                 saved?.Theme ?? AppTheme.System,
-                saved?.SparesAccounting ?? false) : null,
+                saved?.SparesAccounting ?? false,
+                saved?.SparesFromStock ?? false) : null,
             selection.SpareCatalog ? spares!.Catalog.ToArray() : null,
             selection.SpareStock ? spares!.StockForTransfer() : null,
             selection.History && spares is not null ? spares.History.ToArray() : null,
@@ -311,7 +312,7 @@ public sealed class DataTransferService(ReportHistoryStore history, ReportDefaul
         return new ReportDefaultsData(1, imported.Header, imported.Equipment, imported.Problems,
             current?.ExportPath, current?.CalculateByCount ?? true,
             current?.AutoExportExcel ?? false, current?.AutoExportPdf ?? false, current?.Theme ?? AppTheme.System,
-            current?.SparesAccounting ?? false);
+            current?.SparesAccounting ?? false, current?.SparesFromStock ?? false);
     }
 
     private static ReportDefaultsData? MergeDefaults(
@@ -336,7 +337,8 @@ public sealed class DataTransferService(ReportHistoryStore history, ReportDefaul
             AutoExportExcel = selection.Settings ? settings!.AutoExportExcel : current.AutoExportExcel,
             AutoExportPdf = selection.Settings ? settings!.AutoExportPdf : current.AutoExportPdf,
             Theme = selection.Settings && settings!.Theme is { } theme && Enum.IsDefined(theme) ? theme : current.Theme,
-            SparesAccounting = selection.Settings && settings!.SparesAccounting is { } accounting ? accounting : current.SparesAccounting
+            SparesAccounting = selection.Settings && settings!.SparesAccounting is { } accounting ? accounting : current.SparesAccounting,
+            SparesFromStock = selection.Settings && settings!.SparesFromStock is { } fromStock ? fromStock : current.SparesFromStock
         };
     }
 

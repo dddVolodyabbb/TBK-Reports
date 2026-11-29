@@ -623,6 +623,10 @@ try
     themeDefaults.SaveSettings(themeRoot, calculateByCount: true);
     Check(themeDefaults.Load()!.Theme == AppTheme.Light, "saving report data or other settings keeps the theme");
     Check(new MainViewModel(themeHistory, themeDefaults).Theme == AppTheme.Light, "the theme is restored on the next start");
+    themeEditor.ExportDirectory = themeRoot;
+    themeEditor.SaveExportDirectoryCommand.Execute(null);
+    Check(themeEditor.ExportStatus == "Настройки сохранены." && !themeEditor.IsErrorStatus,
+        "«Сохранить» in the settings says «Настройки сохранены.»");
 
     // Backups carry the theme in the settings section; older backups without it keep the current theme.
     var transfer = new DataTransferService(themeHistory, themeDefaults);

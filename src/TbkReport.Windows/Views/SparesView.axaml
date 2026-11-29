@@ -35,7 +35,7 @@
                     </ComboBox.Styles>
                     <ComboBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:SpareStockChoice">
-                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" Classes.InStock="{Binding IsInStock}" />
+                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap" Classes.InStock="{Binding IsInStock}" />
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>

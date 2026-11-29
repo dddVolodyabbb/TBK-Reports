@@ -27,6 +27,48 @@ public partial class ReportViewModel
     partial void OnSparesAccountingChanged(bool value)
     {
         if (spareStore is not null) spareStore.AccountingEnabled = value;
+        OnPropertyChanged(nameof(PartsComeFromStock));
+        RefreshSpareChoices();
+    }
+
+    /// <summary>
+    /// Where the shift's «Расход ЗИП» offers parts, as stored: false (the default) — the whole catalogue
+    /// («Комплектующие»), true — «В наличии». «Учёт ЗИП» overrides it, see <see cref="PartsComeFromStock"/>.
+    /// </summary>
+    [ObservableProperty] private bool sparesFromStock;
+    partial void OnSparesFromStockChanged(bool value)
+    {
+        OnPropertyChanged(nameof(PartsComeFromStock));
+        RefreshSpareChoices();
+    }
+    /// <summary>The applied source: with «Учёт ЗИП» on, parts always come from «В наличии».</summary>
+    public bool PartsComeFromStock => SparesAccounting || SparesFromStock;
+
+    // The settings page: two choices; while «Учёт ЗИП» is switched on there, «из наличия» is set and cannot be changed.
+    private bool pendingSparesFromStock;
+    public bool PendingSparesFromStock
+    {
+        get => pendingSparesFromStock || PendingSparesAccounting;
+        set
+        {
+            if (PendingSparesAccounting || pendingSparesFromStock == value) return;
+            pendingSparesFromStock = value;
+            NotifyPendingSparesSource();
+        }
+    }
+    public bool PendingSparesFromCatalog
+    {
+        get => !PendingSparesFromStock;
+        set { if (value) PendingSparesFromStock = false; }
+    }
+    /// <summary>The source can be chosen only while «Учёт ЗИП» is off.</summary>
+    public bool CanChooseSparesSource => !PendingSparesAccounting;
+    partial void OnPendingSparesAccountingChanged(bool value) => NotifyPendingSparesSource();
+    private void NotifyPendingSparesSource()
+    {
+        OnPropertyChanged(nameof(PendingSparesFromStock));
+        OnPropertyChanged(nameof(PendingSparesFromCatalog));
+        OnPropertyChanged(nameof(CanChooseSparesSource));
     }
 
     /// <summary>
@@ -63,6 +105,7 @@ public partial class ReportViewModel
         foreach (var (shift, other) in new[] { (First, Second), (Second, First) })
         {
             shift.Spares.Store = store;
+            shift.Spares.FromStock = () => PartsComeFromStock;
             shift.Spares.ReservedElsewhere = partId => Used(other, partId) - UsedByEditedReport(partId);
             shift.Spares.ChecksStock = () => ReportDate is { } date && store.CountsAgainstStock(date.Date);
             shift.Spares.Items.CollectionChanged += (_, _) => { RefreshSpareChoices(); SaveDraftIfReady(); };

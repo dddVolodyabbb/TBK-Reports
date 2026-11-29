@@ -120,7 +120,7 @@
             <Grid><ComboBox x:Name="SpareChoiceList" ItemsSource="{Binding Spares.Choices}" SelectedItem="{Binding Spares.SelectedChoice, Mode=TwoWay}"
                             PlaceholderText="{Binding Spares.ChoicePlaceholder}" HorizontalAlignment="Stretch" MaxDropDownHeight="320">
                 <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:SpareChoice"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                  <DataTemplate x:DataType="vm:SpareChoice"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" /></DataTemplate>
                 </ComboBox.ItemTemplate>
               </ComboBox>
               <Border IsVisible="{Binding Spares.IsPartInvalid}" BorderBrush="Red" BorderThickness="2" CornerRadius="4" IsHitTestVisible="False" /></Grid></StackPanel>

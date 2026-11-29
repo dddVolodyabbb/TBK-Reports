@@ -27,7 +27,10 @@ public sealed record ReportDefaultsData(
     bool AutoExportPdf = false,
     AppTheme Theme = AppTheme.System,
     // «Учёт ЗИП»: off until a technician fills «В наличии» and switches it on.
-    bool SparesAccounting = false);
+    bool SparesAccounting = false,
+    // Where the shift offers parts: false = the catalogue («Комплектующие»), true = «В наличии». With «Учёт ЗИП» on the
+    // parts always come from «В наличии», whatever is stored here.
+    bool SparesFromStock = false);
 
 // Persistent defaults shared by new reports and stored separately from dated history.
 public sealed class ReportDefaultsStore
@@ -67,7 +70,7 @@ public sealed class ReportDefaultsStore
         var current = Load();
         var data = new ReportDefaultsData(1, header, equipment.ToArray(), problems.ToArray(), exportPath,
             current?.CalculateByCount ?? true, current?.AutoExportExcel ?? false, current?.AutoExportPdf ?? false,
-            current?.Theme ?? AppTheme.System, current?.SparesAccounting ?? false);
+            current?.Theme ?? AppTheme.System, current?.SparesAccounting ?? false, current?.SparesFromStock ?? false);
         Write(data);
     }
 
@@ -78,7 +81,7 @@ public sealed class ReportDefaultsStore
     }
 
     public void SaveSettings(string exportPath, bool calculateByCount, bool autoExportExcel = false, bool autoExportPdf = false,
-        AppTheme? theme = null, bool? sparesAccounting = null)
+        AppTheme? theme = null, bool? sparesAccounting = null, bool? sparesFromStock = null)
     {
         var current = Load() ?? new ReportDefaultsData(1, null, Array.Empty<EquipmentData>(), Array.Empty<string>(), CalculateByCount: true);
         Write(current with
@@ -89,7 +92,8 @@ public sealed class ReportDefaultsStore
             AutoExportPdf = autoExportPdf,
             // Callers that do not manage the theme or the spare parts accounting keep the stored values.
             Theme = theme ?? current.Theme,
-            SparesAccounting = sparesAccounting ?? current.SparesAccounting
+            SparesAccounting = sparesAccounting ?? current.SparesAccounting,
+            SparesFromStock = sparesFromStock ?? current.SparesFromStock
         });
     }
 

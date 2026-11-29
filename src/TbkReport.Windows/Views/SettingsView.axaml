@@ -82,6 +82,21 @@
         </StackPanel>
         <ToggleSwitch Grid.Column="1" IsChecked="{Binding PendingSparesAccounting, Mode=TwoWay}" AutomationProperties.Name="Учёт ЗИП" />
       </Grid>
+      <!-- Where «Расход ЗИП» in the shift offers parts; with «Учёт ЗИП» on it is «Из наличия» and cannot be changed. -->
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4" IsVisible="{Binding HasSpares}">
+        <TextBlock Text="Детали в расходе ЗИП" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Border Grid.Column="1" Background="#182D4055" CornerRadius="8" Padding="16,10" Width="500" HorizontalAlignment="Left"
+                IsEnabled="{Binding CanChooseSparesSource}">
+          <Grid ColumnDefinitions="*,*">
+            <RadioButton Classes="CalculationSegment Left" GroupName="SparesSource" Content="Из справочника"
+                         IsChecked="{Binding PendingSparesFromCatalog, Mode=TwoWay}" />
+            <RadioButton Grid.Column="1" Classes="CalculationSegment Right" GroupName="SparesSource" Content="Из наличия"
+                         IsChecked="{Binding PendingSparesFromStock, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="При включённом учёте ЗИП детали берутся из наличия." Opacity="0.7"
+                   TextWrapping="Wrap" IsVisible="{Binding !CanChooseSparesSource}" />
+      </Grid>
       <TextBlock Text="Папка для сохранения отчётов и резервных копий." TextWrapping="Wrap" />
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
         <TextBox Text="{Binding ExportDirectory, Mode=TwoWay}" VerticalAlignment="Center" />
