@@ -9,8 +9,8 @@
     TbkAndroidVersionCode must grow by 1 with every APK that is given to people, otherwise Android refuses to update.
   -->
   <PropertyGroup>
-    <TbkVersion>2.2.0</TbkVersion>
+    <TbkVersion>2.3.0</TbkVersion>
     <TbkVersionLabel></TbkVersionLabel>
-    <TbkAndroidVersionCode>9</TbkAndroidVersionCode>
+    <TbkAndroidVersionCode>10</TbkAndroidVersionCode>
   </PropertyGroup>
 </Project>
