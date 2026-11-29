@@ -41,7 +41,14 @@ public sealed record TransferSpareStock(string PartId, string Name, string Artic
 /// <param name="StockDate">«Остатки на дату»: the stock quantities were counted on this day; the usage of reports
 /// dated on or after it is taken from them while spare parts accounting is on.</param>
 public sealed record SpareFileData(int Version, SparePart[] Catalog, SpareStockItem[] Stock, SpareHistoryEntry[] History,
-    DateTime? StockDate = null);
+    DateTime? StockDate = null)
+{
+    /// <summary>
+    /// Ids of the built-in parts this installation has already been given (still in the catalogue or deleted by the
+    /// user). A program update adds the built-in parts that are not listed here; null in files written before 2.3.
+    /// </summary>
+    public string[]? OfferedStandardIds { get; init; }
+}
 
 /// <summary>
 /// Spare parts (ЗИП): the catalogue, the stock and the usage history, all in one `zip.json`.
@@ -68,14 +75,21 @@ public sealed class SpareStore
     public event Action? Changed;
 
     private readonly SparePart[] initialCatalog;
+    private readonly HashSet<string> partsAddedLater;
 
-    /// <param name="initialCatalog">The catalogue of a fresh installation, used while `zip.json` does not exist
-    /// (the applications pass <see cref="StandardSpares.Catalog"/>). The first change writes it to the file.</param>
-    public SpareStore(string filePath, SparePart[]? initialCatalog = null)
+    /// <param name="initialCatalog">The built-in catalogue (the applications pass <see cref="StandardSpares.Catalog"/>):
+    /// a fresh installation, where `zip.json` does not exist, starts with it (the first change writes it to the file);
+    /// an existing file gets the built-in parts it was not offered yet.</param>
+    /// <param name="partsAddedLater">Built-in parts that files written before the «offered» list existed have not seen
+    /// (<see cref="StandardSpares.AddedLater"/>).</param>
+    public SpareStore(string filePath, SparePart[]? initialCatalog = null, IEnumerable<string>? partsAddedLater = null)
     {
         FilePath = Path.GetFullPath(filePath ?? throw new ArgumentNullException(nameof(filePath)));
         this.initialCatalog = initialCatalog ?? Array.Empty<SparePart>();
+        this.partsAddedLater = (partsAddedLater ?? Array.Empty<string>()).ToHashSet();
     }
+
+    private static string Key(string name, string article) => (name.Trim() + "\n" + (article ?? "").Trim()).ToUpperInvariant();
 
     public IReadOnlyList<SparePart> Catalog => Data.Catalog;
     public IReadOnlyList<SpareStockItem> Stock => Data.Stock;
@@ -310,7 +324,11 @@ public sealed class SpareStore
         return new SpareFileData(1, parts.ToArray(), stockItems.ToArray(), entries
                 .OrderBy(entry => entry.Date).ThenBy(entry => entry.CollectorNumber ?? -1).ThenBy(entry => entry.Shift).ToArray(),
             // The stock date travels with the stock: imported quantities were counted on the source's day.
-            stock is not null ? (stockDate ?? data.StockDate)?.Date : data.StockDate);
+            stock is not null ? (stockDate ?? data.StockDate)?.Date : data.StockDate)
+        {
+            // What this installation was already offered stays its own: an import does not bring deleted parts back.
+            OfferedStandardIds = data.OfferedStandardIds
+        };
     }
 
     /// <summary>Writes a spare parts file at any path, for example a data import's staging folder.</summary>
@@ -356,26 +374,67 @@ public sealed class SpareStore
     private SpareFileData Read()
     {
         if (!File.Exists(FilePath))
-            return new SpareFileData(1, initialCatalog.ToArray(), Array.Empty<SpareStockItem>(), Array.Empty<SpareHistoryEntry>());
+            return new SpareFileData(1, initialCatalog.ToArray(), Array.Empty<SpareStockItem>(), Array.Empty<SpareHistoryEntry>())
+            {
+                OfferedStandardIds = initialCatalog.Select(part => part.Id).ToArray()
+            };
+        SpareFileData read;
         try
         {
             using var stream = File.OpenRead(FilePath);
             var data = JsonSerializer.Deserialize<SpareFileData>(stream, JsonOptions);
             if (data is null || data.Version != 1)
                 throw new InvalidDataException("Файл учёта ЗИП имеет неверный формат.");
-            return new SpareFileData(1,
+            read = new SpareFileData(1,
                 (data.Catalog ?? Array.Empty<SparePart>()).Where(part => part is { Id: not null, Name: not null })
                     .Select(part => part with { Article = part.Article ?? "", Manufacturer = part.Manufacturer ?? "" }).ToArray(),
                 (data.Stock ?? Array.Empty<SpareStockItem>()).Where(item => item is { PartId: not null }).ToArray(),
                 (data.History ?? Array.Empty<SpareHistoryEntry>()).Where(entry => entry is { PartId: not null })
                     .Select(entry => entry with { Name = entry.Name ?? "", Article = entry.Article ?? "" }).ToArray(),
-                data.StockDate?.Date);
+                data.StockDate?.Date)
+            {
+                OfferedStandardIds = data.OfferedStandardIds?.Where(id => id is not null).ToArray()
+            };
         }
         catch (JsonException ex)
         {
             throw new InvalidDataException("Не удалось прочитать файл учёта ЗИП.", ex);
         }
+        return AddNewStandardParts(read);
     }
+
+    /// <summary>
+    /// A program update brings new built-in parts into an existing catalogue: every built-in part this file has not
+    /// been offered yet is added, unless the catalogue already holds it (same id, or same name and article). Parts the
+    /// user deleted are not offered again. A file written before the list existed counts as offered every built-in
+    /// part except <c>partsAddedLater</c>. The file is written at once when something changed.
+    /// </summary>
+    private SpareFileData AddNewStandardParts(SpareFileData data)
+    {
+        if (initialCatalog.Length == 0) return data;
+        var offered = (data.OfferedStandardIds ??
+                       initialCatalog.Select(part => part.Id).Where(id => !partsAddedLater.Contains(id))).ToHashSet();
+        var added = initialCatalog.Where(part => !offered.Contains(part.Id) &&
+                data.Catalog.All(local => local.Id != part.Id &&
+                    Key(local.Name, local.Article) != Key(part.Name, part.Article)))
+            .ToArray();
+        offered.UnionWith(initialCatalog.Select(part => part.Id));
+        if (added.Length == 0 && data.OfferedStandardIds is not null && offered.SetEquals(data.OfferedStandardIds)) return data;
+        var updated = data with
+        {
+            Catalog = data.Catalog.Concat(added).ToArray(),
+            OfferedStandardIds = offered.OrderBy(id => id, StringComparer.Ordinal).ToArray()
+        };
+        // The update is kept in memory even if the file cannot be written now; the next change writes it.
+        try { WriteFile(FilePath, updated); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        AddedStandardParts = added.Length;
+        return updated;
+    }
+
+    /// <summary>How many new built-in parts the last reading of the file added to the catalogue.</summary>
+    public int AddedStandardParts { get; private set; }
 
     // The file is written to a temporary file and then replaced, like the other data files.
     private void Write(SpareFileData data)

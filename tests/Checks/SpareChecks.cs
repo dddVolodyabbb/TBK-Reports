@@ -25,6 +25,40 @@ public static class SpareChecks
         fresh.RemovePart(standard[0].Id);
         check(new SpareStore(freshFile, standard).Catalog.Count == 264,
             "standard spares: once the file exists, a deleted part does not come back");
+        check(new SpareStore(freshFile, standard, StandardSpares.AddedLater) is { AddedStandardParts: 0 } again && again.Catalog.Count == 264,
+            "standard spares: an update does not bring back a built-in part the user deleted");
+
+        // An installation from before 2.3: its file has no «offered» list and none of the parts added later.
+        check(StandardSpares.AddedLater.Count == 120 && StandardSpares.AddedLater.All(id => standard.Single(part => part.Id == id).Manufacturer == "CRC Evans"),
+            "standard spares: the parts added later are the CRC Evans ones");
+        var oldFile = Path.Combine(Path.GetTempPath(), $"tbk-spares-old-{Guid.NewGuid():N}", "zip.json");
+        var addedLater = StandardSpares.AddedLater.ToHashSet();
+        var ownPart = new SparePart("own-part", "Своя деталь", "S-1", "Своя фирма");
+        var deletedOld = standard.First(part => !addedLater.Contains(part.Id));
+        var sameAsBuiltIn = standard.First(part => addedLater.Contains(part.Id));
+        // The user had deleted one old built-in part and entered one of the later ones by hand (another id).
+        SpareStore.WriteFile(oldFile, new SpareFileData(1,
+            standard.Where(part => !addedLater.Contains(part.Id) && part.Id != deletedOld.Id)
+                .Append(ownPart).Append(sameAsBuiltIn with { Id = "typed-by-hand" }).ToArray(),
+            new[] { new SpareStockItem("own-part", 2) }, Array.Empty<SpareHistoryEntry>()));
+        var updated = new SpareStore(oldFile, standard, StandardSpares.AddedLater);
+        check(updated.Catalog.Count == 145 - 1 + 1 + 1 + 119 && updated.AddedStandardParts == 119 &&
+              updated.Catalog.Count(part => part.Manufacturer == "CRC Evans") == 120 &&
+              updated.FindPart(deletedOld.Id) is null && updated.FindPart("own-part") is not null &&
+              updated.FindPart(sameAsBuiltIn.Id) is null && updated.Available("own-part") == 2,
+            "standard spares: an update adds the new built-in parts, keeps the user's own and deleted ones as they were");
+        check(File.ReadAllText(oldFile).Contains("OfferedStandardIds") &&
+              new SpareStore(oldFile, standard, StandardSpares.AddedLater) is { AddedStandardParts: 0 } reread && reread.Catalog.Count == updated.Catalog.Count,
+            "standard spares: the update is written once and not repeated");
+        var crcPart = standard.First(part => addedLater.Contains(part.Id));
+        updated.RemovePart(crcPart.Id);
+        check(new SpareStore(oldFile, standard, StandardSpares.AddedLater).FindPart(crcPart.Id) is null,
+            "standard spares: a new built-in part the user deleted stays deleted");
+        var newerPart = new SparePart("newer-built-in", "Деталь из следующей версии", "N-1", "CRC Evans");
+        var newer = new SpareStore(oldFile, standard.Append(newerPart).ToArray(), StandardSpares.AddedLater);
+        check(newer.FindPart("newer-built-in") is not null && newer.AddedStandardParts == 1,
+            "standard spares: a part added to the built-in list in a later version reaches existing installations");
+        Directory.Delete(Path.GetDirectoryName(oldFile)!, recursive: true);
         var root = Path.Combine(Path.GetTempPath(), $"tbk-spares-{Guid.NewGuid():N}");
         var zipFile = Path.Combine(root, "zip.json");
         var store = new SpareStore(zipFile);

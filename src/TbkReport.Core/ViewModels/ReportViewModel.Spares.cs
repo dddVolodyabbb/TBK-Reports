@@ -101,6 +101,9 @@ public partial class ReportViewModel
         // The equipment's manufacturer is chosen from the manufacturers of the spare parts catalogue.
         void OfferManufacturers() => Equipment.SetManufacturers(store.Catalog.Select(part => part.Manufacturer));
         OfferManufacturers();
+        // Reading the catalogue above added the new built-in parts of this program version, if any.
+        if (store.AddedStandardParts > 0)
+            ShowStatus($"В справочник ЗИП добавлены новые комплектующие: {store.AddedStandardParts}.");
         store.Changed += OfferManufacturers;
         foreach (var (shift, other) in new[] { (First, Second), (Second, First) })
         {

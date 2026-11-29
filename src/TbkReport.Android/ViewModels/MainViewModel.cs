@@ -23,7 +23,7 @@ public partial class MainViewModel : ObservableObject
             storagePaths.DataDirectory, defaultExportLocation,
             () => templatePath, location => location, calculateByCountByDefault: true,
             // A fresh installation starts with the built-in parts catalogue.
-            spares: new SpareStore(Path.Combine(storagePaths.DataDirectory, "zip.json"), StandardSpares.Catalog));
+            spares: new SpareStore(Path.Combine(storagePaths.DataDirectory, "zip.json"), StandardSpares.Catalog, StandardSpares.AddedLater));
         ExportService = exportService;
         Report.AutoExportSavedReport = AutoExportSavedReportAsync;
         // «Отчёт за месяц» writes its PDF into the export folder chosen in the settings (Android storage access).
