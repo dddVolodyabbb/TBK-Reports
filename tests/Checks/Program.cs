@@ -784,6 +784,85 @@ try
     editor.BackToHistoryDaysCommand.Execute(null);
     Check(editor.IsHistoryDayListVisible && editor.SelectedHistoryReport is null, "history preview navigates back to days");
 
+    var swipeRoot = Path.Combine(Path.GetTempPath(), $"tbk-history-swipe-{Guid.NewGuid():N}");
+    var swipeStore = new ReportHistoryStore(Path.Combine(swipeRoot, "History"));
+    ReportExportData SwipeReport(DateTime date, int? collector) =>
+        new ReportExportData(date, empty with { FirstJoint = "1", LastJoint = "2" }, empty)
+        { Header = new ReportHeaderData("", "", "", "", "", "", "", "", "", collector) };
+    // Two months; 30 September holds two collectors; a full month for the timing.
+    foreach (var number in Enumerable.Range(1, 29)) swipeStore.Save(SwipeReport(new DateTime(2026, 9, number), null));
+    swipeStore.Save(SwipeReport(new DateTime(2026, 9, 30), 2));
+    swipeStore.Save(SwipeReport(new DateTime(2026, 9, 30), 1));
+    swipeStore.Save(SwipeReport(new DateTime(2026, 10, 2), null));
+    var swipeEditor = new MainViewModel(swipeStore, new ReportDefaultsStore(Path.Combine(swipeRoot, "settings.json")));
+    swipeEditor.OpenHistoryCommand.Execute(null);
+    swipeEditor.SelectHistoryMonthCommand.Execute(swipeEditor.HistoryMonths.Single(item => item.Month == 9));
+    swipeEditor.SelectHistoryDayCommand.Execute(swipeEditor.HistoryDays.Single(item => item.Date == new DateTime(2026, 9, 29)));
+    string SwipeKey() => $"{swipeEditor.SelectedHistoryReport?.Date:dd.MM}/{swipeEditor.SelectedHistoryReport?.Header?.CollectorNumber}";
+    Check(swipeEditor.CanOpenAdjacentHistoryReport(1) && swipeEditor.CanOpenAdjacentHistoryReport(-1) &&
+          !swipeEditor.CanOpenAdjacentHistoryReport(0), "history swipe: a report in the middle has both neighbours");
+    swipeEditor.OpenAdjacentHistoryReport(1);
+    var afterFirst = SwipeKey();
+    swipeEditor.OpenAdjacentHistoryReport(1);
+    var afterSecond = SwipeKey();
+    swipeEditor.OpenAdjacentHistoryReport(1);
+    Check(afterFirst == "30.09/1" && afterSecond == "30.09/2" && SwipeKey() == "02.10/" &&
+          swipeEditor.SelectedHistoryMonth?.Month == 10 && swipeEditor.HistoryDays.Count == 1 &&
+          swipeEditor.SelectedHistoryReport?.MonthlyTotals is not null,
+        "history swipe: next goes by date, then collector, and into the next month");
+    Check(!swipeEditor.CanOpenAdjacentHistoryReport(1) && !swipeEditor.OpenAdjacentHistoryReport(1) && SwipeKey() == "02.10/",
+        "history swipe: the newest report has no next one");
+    swipeEditor.OpenAdjacentHistoryReport(-1);
+    Check(SwipeKey() == "30.09/2" && swipeEditor.SelectedHistoryMonth?.Month == 9 && swipeEditor.HistoryDays.Count == 31,
+        "history swipe: previous goes back into the previous month");
+    swipeEditor.DeleteHistoryReportCommand.Execute(null);
+    swipeEditor.OpenAdjacentHistoryReport(-1);
+    Check(SwipeKey() == "30.09/1" && !swipeEditor.IsDeleteHistoryPromptVisible,
+        "history swipe: another report drops the delete question of the previous one");
+    var swipeTimer = System.Diagnostics.Stopwatch.StartNew();
+    var swipes = 0;
+    while (swipeEditor.OpenAdjacentHistoryReport(-1)) swipes++;
+    swipeTimer.Stop();
+    Console.WriteLine($"INFO history swipe: {swipes} reports opened one after another, " +
+        $"{swipeTimer.Elapsed.TotalMilliseconds / Math.Max(1, swipes):0.0} ms per report on this computer");
+    Check(SwipeKey() == "01.09/" && !swipeEditor.CanOpenAdjacentHistoryReport(-1), "history swipe: the oldest report has no previous one");
+
+    swipeEditor.BackToHistoryDaysCommand.Execute(null);
+    Check(!swipeEditor.IsHistorySelectionMode && swipeEditor.HistorySelectionCount == 0, "history choice: nothing is chosen at first");
+    HistoryDayItem ChoiceDay(int dayOfMonth, int? collector = null) =>
+        swipeEditor.HistoryDays.Single(item => item.Date.Day == dayOfMonth && item.CollectorNumber == collector);
+    swipeEditor.ToggleHistoryDaySelection(ChoiceDay(5));
+    Check(swipeEditor.IsHistorySelectionMode && swipeEditor.CanEditHistorySelection &&
+          swipeEditor.HistorySelectionText == "Выбрано: 1 отчёт" && ChoiceDay(5).IsSelected,
+        "history choice: one chosen report can be edited or deleted");
+    swipeEditor.ToggleHistoryDaySelection(ChoiceDay(30, 1));
+    swipeEditor.ToggleHistoryDaySelection(ChoiceDay(30, 2));
+    Check(swipeEditor.HistorySelectionCount == 3 && !swipeEditor.CanEditHistorySelection &&
+          swipeEditor.HistorySelectionText == "Выбрано: 3 отчёта", "history choice: several chosen reports can only be deleted");
+    swipeEditor.ToggleHistoryDaySelection(ChoiceDay(30, 2));
+    Check(swipeEditor.HistorySelectionCount == 2 && !ChoiceDay(30, 2).IsSelected, "history choice: a tap unchooses a chosen report");
+    swipeEditor.DeleteSelectedHistoryReportsCommand.Execute(null);
+    Check(swipeEditor.IsDeleteHistoryPromptVisible && swipeEditor.DeleteHistoryPrompt.StartsWith("Удалить из истории 2 отчёта?") &&
+          swipeStore.Load(new DateTime(2026, 9, 5)) is not null, "history choice: deleting several reports asks first");
+    swipeEditor.CancelHistoryDeletionCommand.Execute(null);
+    Check(swipeStore.Load(new DateTime(2026, 9, 5)) is not null && swipeEditor.HistorySelectionCount == 2,
+        "history choice: «Отмена» keeps the reports and the choice");
+    swipeEditor.DeleteSelectedHistoryReportsCommand.Execute(null);
+    swipeEditor.ConfirmHistoryDeletionCommand.Execute(null);
+    Check(swipeStore.Load(new DateTime(2026, 9, 5)) is null && swipeStore.Load(new DateTime(2026, 9, 30), 1) is null &&
+          swipeStore.Load(new DateTime(2026, 9, 30), 2) is not null && swipeEditor.HistoryDays.Count == 29 &&
+          !swipeEditor.IsHistorySelectionMode && !swipeEditor.IsDeleteHistoryPromptVisible &&
+          swipeEditor.ExportStatus == "Удалено из истории: 2 отчёта.",
+        "history choice: confirmed deletion removes only the chosen reports");
+    swipeEditor.ToggleHistoryDaySelection(ChoiceDay(7));
+    Check(swipeEditor.OpenSelectedHistoryReport() && swipeEditor.SelectedHistoryReport?.Date.Day == 7 &&
+          !swipeEditor.IsHistorySelectionMode, "history choice: the one chosen report opens for editing");
+    swipeEditor.EditHistoryReportCommand.Execute(null);
+    Check(swipeEditor.IsEditingHistoryReport && swipeEditor.CurrentReportDate == new DateTime(2026, 9, 7),
+        "history choice: «Редактировать» edits the chosen report");
+    swipeEditor.CancelHistoryEditCommand.Execute(null);
+    Directory.Delete(swipeRoot, recursive: true);
+
     var editRoot = Path.Combine(Path.GetTempPath(), $"tbk-history-edit-{Guid.NewGuid():N}");
     var editHistory = new ReportHistoryStore(Path.Combine(editRoot, "History"));
     var editDefaults = new ReportDefaultsStore(Path.Combine(editRoot, "settings.json"));

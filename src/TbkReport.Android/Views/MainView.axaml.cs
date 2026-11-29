@@ -241,7 +241,7 @@ public partial class MainView : UserControl
             if (Math.Abs(exitOffset) < 1)
                 exitOffset = direction > 0 ? -SectionWidth : SectionWidth;
             await AnimateSection(sectionTranslate.X, exitOffset, 180);
-            viewModel.NavigateCommand.Execute(nextSection);
+            viewModel.GoToSwipeTarget(nextSection);
             sectionTranslate.X = -exitOffset;
             await AnimateSection(-exitOffset, 0, 220);
         }

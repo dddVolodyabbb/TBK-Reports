@@ -5,6 +5,15 @@
   <UserControl.Styles>
     <Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
     <Style Selector="Button"><Setter Property="MinHeight" Value="48" /></Style>
+    <!-- A report chosen by holding it: a blue frame, like the open form in «В наличии». -->
+    <Style Selector="Button.Chosen">
+      <Setter Property="BorderBrush" Value="#FF0078D4" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.Chosen /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="#FF0078D4" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
     <!-- Each group of the report preview sits in a thin frame; the grey reads well in light and dark themes. -->
     <Style Selector="Border.HistoryGroup">
       <Setter Property="BorderBrush" Value="#7771808C" />
@@ -24,34 +33,54 @@
   <Grid RowDefinitions="Auto,*" Margin="12">
     <StackPanel Spacing="8" Margin="0,0,0,8">
       <Button IsVisible="{Binding Report.IsHistoryMonthListVisible}" HorizontalAlignment="Left" Content="← Назад" Command="{Binding BackCommand}" />
-      <WrapPanel IsVisible="{Binding Report.IsHistoryDayListVisible}">
+      <WrapPanel>
+        <WrapPanel.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="Report.IsHistoryDayListVisible" />
+            <Binding Path="!Report.IsHistorySelectionMode" />
+          </MultiBinding>
+        </WrapPanel.IsVisible>
         <Button Content="← К месяцам" Command="{Binding BackCommand}" Margin="0,0,8,0" />
         <Button Content="К текущему отчёту" Command="{Binding NavigateCommand}" CommandParameter="Первая смена" />
       </WrapPanel>
+      <!-- Holding a report in the day list chooses it; this menu replaces the buttons while reports are chosen.
+           One report can be edited or deleted, several only deleted. -->
+      <Border IsVisible="{Binding Report.IsHistorySelectionMode}" BorderBrush="#FF0078D4" BorderThickness="2" CornerRadius="8" Padding="10">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding Report.HistorySelectionText}" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock Text="Нажмите на другие отчёты, чтобы выбрать их тоже." Opacity="0.7" />
+          <WrapPanel>
+            <Button Content="✎ Редактировать" Click="EditSelectedHistoryClick" IsVisible="{Binding Report.CanEditHistorySelection}" Margin="0,0,8,6" />
+            <Button Content="🗑 Удалить" Command="{Binding Report.DeleteSelectedHistoryReportsCommand}" Margin="0,0,8,6" />
+            <Button Content="Отмена" Command="{Binding Report.ClearHistorySelectionCommand}" Margin="0,0,0,6" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
       <StackPanel IsVisible="{Binding Report.IsHistoryReportVisible}" Spacing="8">
         <WrapPanel>
           <Button Content="← К дням" Command="{Binding BackCommand}" Margin="0,0,8,0" />
           <Button Content="К текущему отчёту" Command="{Binding NavigateCommand}" CommandParameter="Первая смена" />
         </WrapPanel>
         <WrapPanel>
-          <Button Content="Редактировать отчёт" Command="{Binding EditHistoryReportCommand}" Margin="0,0,8,0"
+          <Button Content="✎ Редактировать отчёт" Command="{Binding EditHistoryReportCommand}" Margin="0,0,8,0"
                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-          <Button Content="Удалить отчёт" Command="{Binding Report.DeleteHistoryReportCommand}"
+          <Button Content="🗑 Удалить отчёт" Command="{Binding Report.DeleteHistoryReportCommand}"
                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
         </WrapPanel>
-        <!-- The delete confirmation appears right under «Удалить отчёт», wherever the report is scrolled to. -->
-        <Border IsVisible="{Binding Report.IsDeleteHistoryPromptVisible}" Background="#FFFFC107" Padding="12">
-          <StackPanel Spacing="8">
-            <TextBlock Text="{Binding Report.DeleteHistoryPrompt}" Foreground="Black" TextWrapping="Wrap" />
-            <WrapPanel>
-              <Button Content="Удалить" Command="{Binding Report.ConfirmHistoryDeletionCommand}" MinHeight="48" Margin="0,0,8,0" />
-              <Button Content="Отмена" Command="{Binding Report.CancelHistoryDeletionCommand}" MinHeight="48" />
-            </WrapPanel>
-          </StackPanel>
-        </Border>
       </StackPanel>
+      <!-- The delete confirmation appears right under «Удалить» (of the report or of the chosen reports),
+           wherever the content is scrolled to. -->
+      <Border IsVisible="{Binding Report.IsDeleteHistoryPromptVisible}" Background="#FFFFC107" Padding="12">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding Report.DeleteHistoryPrompt}" Foreground="Black" TextWrapping="Wrap" />
+          <WrapPanel>
+            <Button Content="Удалить" Command="{Binding Report.ConfirmHistoryDeletionCommand}" MinHeight="48" Margin="0,0,8,0" />
+            <Button Content="Отмена" Command="{Binding Report.CancelHistoryDeletionCommand}" MinHeight="48" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
     </StackPanel>
-  <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer Name="HistoryScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="8">
                   <StackPanel IsVisible="{Binding Report.IsHistoryMonthListVisible}" Spacing="8">
                     <TextBlock Text="Выберите месяц и год" FontSize="17" />
@@ -68,13 +97,15 @@
                     <TextBlock Text="В истории пока нет отчётов." IsVisible="{Binding Report.IsHistoryEmpty}" />
                   </StackPanel>
                   <StackPanel IsVisible="{Binding Report.IsHistoryDayListVisible}" Spacing="8">
-                    <TextBlock Text="Выберите день" FontSize="17" />
-                    <ItemsControl ItemsSource="{Binding Report.HistoryDays}">
+                    <TextBlock Text="Выберите день. Удерживайте отчёт, чтобы выбрать его." FontSize="17" />
+                    <ItemsControl Name="HistoryDayList" ItemsSource="{Binding Report.HistoryDays}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:HistoryDayItem">
-                          <Button Tag="{Binding .}" Click="HistoryDayClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,6" Padding="12,8">
+                          <Button Tag="{Binding .}" Click="HistoryDayClick" Holding="HistoryDayHolding" Classes.Chosen="{Binding IsSelected}"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,6" Padding="12,8">
                             <!-- On a narrow phone the badge goes under the date instead of squeezing it. -->
                             <StackPanel Spacing="4">
+                              <TextBlock Text="✓ Выбран" IsVisible="{Binding IsSelected}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
                               <TextBlock Text="{Binding Label}" />
                               <Border Classes="IdleBadge" IsVisible="{Binding HasIdle}"><TextBlock Text="{Binding IdleDisplay}" Foreground="Black" /></Border>
                             </StackPanel>

@@ -32,9 +32,9 @@
           <Button Content="К текущему отчёту" Command="{Binding CloseHistoryCommand}" />
         </WrapPanel>
         <WrapPanel>
-          <Button Content="Редактировать отчёт" Command="{Binding EditHistoryReportCommand}" MinHeight="48" Margin="0,0,8,0"
+          <Button Content="✎ Редактировать отчёт" Command="{Binding EditHistoryReportCommand}" MinHeight="48" Margin="0,0,8,0"
                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
-          <Button Content="Удалить отчёт" Command="{Binding DeleteHistoryReportCommand}" MinHeight="48"
+          <Button Content="🗑 Удалить отчёт" Command="{Binding DeleteHistoryReportCommand}" MinHeight="48"
                   HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
         </WrapPanel>
         <!-- The delete confirmation appears right under «Удалить отчёт», wherever the report is scrolled to. -->

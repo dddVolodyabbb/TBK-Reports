@@ -640,16 +640,28 @@ public partial class ReportViewModel : ViewModelBase
 
     [ObservableProperty] private bool isDeleteHistoryPromptVisible;
     [ObservableProperty] private string deleteHistoryPrompt = "";
-    private HistoryReportKey? pendingHistoryDeletion;
+    private HistoryReportKey[]? pendingHistoryDeletion;
 
     [RelayCommand]
     private void DeleteHistoryReport()
     {
         if (SelectedHistoryReport is not { } report) return;
-        var collectorNumber = report.Header?.CollectorNumber;
-        pendingHistoryDeletion = new HistoryReportKey(report.Date.Date, collectorNumber);
-        var collector = collectorNumber is { } number ? $" для ГК {number}" : "";
-        DeleteHistoryPrompt = $"Удалить отчёт за {report.Date.ToString("dd MMMM yyyy", CultureInfo.GetCultureInfo("ru-RU"))}{collector} из истории? Это действие нельзя отменить.";
+        AskHistoryDeletion(new[] { new HistoryReportKey(report.Date.Date, report.Header?.CollectorNumber) });
+    }
+
+    private void AskHistoryDeletion(HistoryReportKey[] keys)
+    {
+        if (keys.Length == 0) return;
+        pendingHistoryDeletion = keys;
+        var russian = CultureInfo.GetCultureInfo("ru-RU");
+        if (keys.Length == 1)
+        {
+            var key = keys[0];
+            var collector = key.CollectorNumber is { } number ? $" для ГК {number}" : "";
+            DeleteHistoryPrompt = $"Удалить отчёт за {key.Date.ToString("dd MMMM yyyy", russian)}{collector} из истории? Это действие нельзя отменить.";
+        }
+        else
+            DeleteHistoryPrompt = $"Удалить из истории {keys.Length} {HistoryMonthItem.ReportWord(keys.Length)}? Это действие нельзя отменить.";
         IsDeleteHistoryPromptVisible = true;
     }
 
@@ -663,21 +675,79 @@ public partial class ReportViewModel : ViewModelBase
     [RelayCommand]
     private void ConfirmHistoryDeletion()
     {
-        if (!IsDeleteHistoryPromptVisible || pendingHistoryDeletion is not { } key) return;
-        var date = key.Date;
+        if (!IsDeleteHistoryPromptVisible || pendingHistoryDeletion is not { Length: > 0 } keys) return;
+        var date = keys[0].Date;
+        var deletedCount = 0;
         try
         {
-            var deleted = history.Delete(date, key.CollectorNumber);
-            // The spare parts of a deleted report go back to the stock.
-            spareStore?.RemoveReportUsage(date, key.CollectorNumber);
-            ForgetSentReport(date, key.CollectorNumber);
+            foreach (var key in keys)
+            {
+                if (history.Delete(key.Date, key.CollectorNumber)) deletedCount++;
+                // The spare parts of a deleted report go back to the stock.
+                spareStore?.RemoveReportUsage(key.Date, key.CollectorNumber);
+                ForgetSentReport(key.Date, key.CollectorNumber);
+            }
+            ShowStatus(keys.Length == 1
+                ? deletedCount == 1 ? "Отчёт удалён из истории." : "Этот отчёт уже отсутствует в истории."
+                : $"Удалено из истории: {deletedCount} {HistoryMonthItem.ReportWord(deletedCount)}.");
+        }
+        catch (Exception ex) { ShowStatus($"Не удалось удалить отчёт: {ex.Message}", isError: true); }
+        finally
+        {
+            // Also after a failure part-way: the lists show what is stored now.
             CancelHistoryDeletion();
             RefreshHistory();
             SelectHistoryMonth(HistoryMonths.FirstOrDefault(month => month.Year == date.Year && month.Month == date.Month));
             reservedNextJointNumber = history.GetNextJointNumber(CurrentReportDate, Header.CollectorNumber);
-            ShowStatus(deleted ? "Отчёт удалён из истории." : "Этот отчёт уже отсутствует в истории.");
         }
-        catch (Exception ex) { ShowStatus($"Не удалось удалить отчёт: {ex.Message}", isError: true); }
+    }
+
+    // Choosing several reports in the day list (Android: hold a report, then tap others).
+    public bool IsHistorySelectionMode => HistoryDays.Any(day => day.IsSelected);
+    public int HistorySelectionCount => HistoryDays.Count(day => day.IsSelected);
+    public string HistorySelectionText => $"Выбрано: {HistorySelectionCount} {HistoryMonthItem.ReportWord(HistorySelectionCount)}";
+    /// <summary>Only one chosen report can be edited; several can only be deleted.</summary>
+    public bool CanEditHistorySelection => HistorySelectionCount == 1;
+    public IReadOnlyList<HistoryDayItem> SelectedHistoryDays => HistoryDays.Where(day => day.IsSelected).ToArray();
+
+    /// <summary>Marks or unmarks a report of the day list.</summary>
+    public void ToggleHistoryDaySelection(HistoryDayItem day)
+    {
+        var index = HistoryDays.IndexOf(day);
+        if (index < 0) return;
+        CancelHistoryDeletion();
+        HistoryDays[index] = day with { IsSelected = !day.IsSelected };
+        NotifyHistorySelection();
+    }
+
+    [RelayCommand]
+    private void ClearHistorySelection()
+    {
+        CancelHistoryDeletion();
+        for (var i = 0; i < HistoryDays.Count; i++)
+            if (HistoryDays[i].IsSelected) HistoryDays[i] = HistoryDays[i] with { IsSelected = false };
+        NotifyHistorySelection();
+    }
+
+    [RelayCommand]
+    private void DeleteSelectedHistoryReports() =>
+        AskHistoryDeletion(SelectedHistoryDays.Select(day => new HistoryReportKey(day.Date, day.CollectorNumber)).ToArray());
+
+    /// <summary>Opens the one chosen report (the day list selection ends); editing then goes as from the report.</summary>
+    public bool OpenSelectedHistoryReport()
+    {
+        if (SelectedHistoryDays is not [var day]) return false;
+        ClearHistorySelection();
+        SelectHistoryDay(HistoryDays.First(item => item.Date == day.Date && item.CollectorNumber == day.CollectorNumber));
+        return SelectedHistoryReport is not null;
+    }
+
+    private void NotifyHistorySelection()
+    {
+        OnPropertyChanged(nameof(IsHistorySelectionMode));
+        OnPropertyChanged(nameof(HistorySelectionCount));
+        OnPropertyChanged(nameof(HistorySelectionText));
+        OnPropertyChanged(nameof(CanEditHistorySelection));
     }
 
     [RelayCommand]
@@ -688,9 +758,10 @@ public partial class ReportViewModel : ViewModelBase
         SelectedHistoryDay = null;
         SelectedHistoryReport = null;
         HistoryDays.Clear();
-        if (month is null) return;
-        foreach (var day in history.GetReports(month.Year, month.Month).Select(key => new HistoryDayItem(key.Date, key.CollectorNumber, key.IdleDisplay)))
-            HistoryDays.Add(day);
+        if (month is not null)
+            foreach (var day in history.GetReports(month.Year, month.Month).Select(key => new HistoryDayItem(key.Date, key.CollectorNumber, key.IdleDisplay)))
+                HistoryDays.Add(day);
+        NotifyHistorySelection();
     }
 
     [RelayCommand]
@@ -700,6 +771,47 @@ public partial class ReportViewModel : ViewModelBase
         SelectedHistoryDay = day;
         var report = day is null ? null : history.Load(day.Date, day.CollectorNumber);
         SelectedHistoryReport = report is null ? null : report with { MonthlyTotals = history.GetMonthlyTotals(report) };
+    }
+
+    /// <summary>
+    /// Whether the open history report has a neighbour: direction 1 is the next (later) report, -1 the previous one.
+    /// Reports go in history order (date, then collector number on the same date) across months.
+    /// </summary>
+    public bool CanOpenAdjacentHistoryReport(int direction) => FindAdjacentHistoryReport(direction) is not null;
+
+    /// <summary>Opens the next (1) or previous (-1) report of the history, in another month too.</summary>
+    public bool OpenAdjacentHistoryReport(int direction)
+    {
+        if (FindAdjacentHistoryReport(direction) is not { } target) return false;
+        var month = HistoryMonths.FirstOrDefault(item => item.Year == target.Date.Year && item.Month == target.Date.Month);
+        if (month is null) return false;
+        if (SelectedHistoryMonth != month) SelectHistoryMonth(month);
+        var day = HistoryDays.FirstOrDefault(item => item.Date == target.Date && item.CollectorNumber == target.CollectorNumber);
+        if (day is null) return false;
+        SelectHistoryDay(day);
+        return true;
+    }
+
+    private HistoryReportKey? FindAdjacentHistoryReport(int direction)
+    {
+        if (direction == 0 || SelectedHistoryDay is not { } current || SelectedHistoryReport is null) return null;
+        var forward = direction > 0;
+        // Months are newest first; only the current month and the neighbouring months that hold reports are read.
+        var months = HistoryMonths.Select(item => (item.Year, item.Month)).OrderBy(item => item.Year).ThenBy(item => item.Month).ToList();
+        var index = months.IndexOf((current.Date.Year, current.Date.Month));
+        if (index < 0) return null;
+        for (var i = index; i >= 0 && i < months.Count; i += forward ? 1 : -1)
+        {
+            var ordered = history.GetReports(months[i].Year, months[i].Month)
+                .OrderBy(item => item.Date).ThenBy(item => item.CollectorNumber ?? -1)
+                .Select(item => new HistoryReportKey(item.Date, item.CollectorNumber)).ToList();
+            if (i != index) return ordered.Count == 0 ? null : forward ? ordered[0] : ordered[^1];
+            var position = ordered.IndexOf(new HistoryReportKey(current.Date, current.CollectorNumber));
+            if (position < 0) return null;
+            var next = position + (forward ? 1 : -1);
+            if (next >= 0 && next < ordered.Count) return ordered[next];
+        }
+        return null;
     }
 
     [RelayCommand]
@@ -1117,6 +1229,7 @@ public partial class ReportViewModel : ViewModelBase
         HistoryMonths.Clear();
         foreach (var month in history.GetMonths()) HistoryMonths.Add(new HistoryMonthItem(month.Year, month.Month, month.ReportCount));
         IsHistoryEmpty = HistoryMonths.Count == 0;
+        NotifyHistorySelection();
     }
 
     public ReportExportData PrepareExport()
@@ -1176,7 +1289,7 @@ public sealed record HistoryMonthItem(int Year, int Month, int ReportCount)
     public string Details => $"{ReportCount} {ReportWord(ReportCount)}";
 
     // Russian plural forms: 1, 21, 31 → «отчёт»; 2–4, 22–24 → «отчёта»; 0, 5–20, 25–30 → «отчётов».
-    private static string ReportWord(int count)
+    internal static string ReportWord(int count)
     {
         var lastTwo = Math.Abs(count) % 100;
         if (lastTwo is >= 11 and <= 14) return "отчётов";
@@ -1191,6 +1304,8 @@ public sealed record HistoryMonthItem(int Year, int Month, int ReportCount)
 
 public sealed record HistoryDayItem(DateTime Date, int? CollectorNumber = null, string IdleDisplay = "")
 {
+    /// <summary>Marked in the day list while several reports are chosen (Android: hold a report).</summary>
+    public bool IsSelected { get; init; }
     public bool HasIdle => IdleDisplay.Length > 0;
     public string Label => Date.ToString("dd MMMM yyyy, dddd", CultureInfo.GetCultureInfo("ru-RU")) +
         (CollectorNumber is { } number ? $" · ГК {number}" : "");

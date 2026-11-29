@@ -14,6 +14,7 @@ public partial class ShiftView : UserControl
         InitializeComponent();
         keyboardScroll = new KeyboardAwareScrollController(this, ReportScrollViewer);
         SearchDropDown.Attach(SpareSearchBox, SpareChoiceList);
+        keyboardScroll.AttachSpareList(SpareChoiceList, SpareSearchBox);
     }
 
     private void RemoveCommentClick(object? sender, RoutedEventArgs e)

@@ -93,17 +93,34 @@ public partial class MainViewModel : ObservableObject
         Array.IndexOf(DataGallery, CurrentSection) >= 0 ? DataGallery :
         Array.IndexOf(SparesGallery, CurrentSection) >= 0 ? SparesGallery : null;
 
-    public bool CanSwipeSections => CurrentGallery is not null;
+    public bool CanSwipeSections => CurrentGallery is not null || IsHistoryReportSwipe;
+
+    // An open history report swipes to the next (left) or previous (right) report, without page dots. Not while a
+    // question about this report (delete, send, replace the exported file) is on screen.
+    private bool IsHistoryReportSwipe => IsHistoryVisible && Report.IsHistoryReportVisible &&
+        !Report.IsDeleteHistoryPromptVisible && !Report.IsSendEmailPromptVisible && !IsExportReplacePromptVisible;
+    private const string NextHistoryReport = "history:next";
+    private const string PreviousHistoryReport = "history:previous";
 
     /// <summary>
-    /// The neighbouring page in the current gallery: direction 1 is the next page (swipe left),
-    /// -1 the previous one. Null at the gallery edges and outside the galleries.
+    /// The neighbouring page in the current gallery (or the neighbouring history report): direction 1 is the next
+    /// page (swipe left), -1 the previous one. Null at the edges and outside the galleries.
     /// </summary>
     public string? GetSwipeTarget(int direction)
     {
+        if (IsHistoryReportSwipe)
+            return Report.CanOpenAdjacentHistoryReport(direction) ? direction > 0 ? NextHistoryReport : PreviousHistoryReport : null;
         if (CurrentGallery is not { } gallery) return null;
         var index = Array.IndexOf(gallery, CurrentSection) + Math.Sign(direction);
         return index >= 0 && index < gallery.Length ? gallery[index] : null;
+    }
+
+    /// <summary>Goes to a target from <see cref="GetSwipeTarget"/>.</summary>
+    public void GoToSwipeTarget(string target)
+    {
+        if (target == NextHistoryReport) Report.OpenAdjacentHistoryReport(1);
+        else if (target == PreviousHistoryReport) Report.OpenAdjacentHistoryReport(-1);
+        else NavigateCommand.Execute(target);
     }
 
     public bool IsShiftGalleryVisible => IsFirstShiftVisible || IsSecondShiftVisible;
@@ -370,6 +387,11 @@ public partial class MainViewModel : ObservableObject
             if (Report.IsDeleteHistoryPromptVisible)
             {
                 Report.CancelHistoryDeletionCommand.Execute(null);
+                return true;
+            }
+            if (Report.IsHistorySelectionMode)
+            {
+                Report.ClearHistorySelectionCommand.Execute(null);
                 return true;
             }
             if (Report.SelectedHistoryDay is not null)
