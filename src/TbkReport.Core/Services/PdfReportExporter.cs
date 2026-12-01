@@ -72,11 +72,11 @@ public sealed class PdfReportExporter
             print.HeaderMargin = 0.3;
             print.FooterMargin = 0.3;
             print.HorizontalCentered = true;
-            // Percentage-based pagination depends on the platform's print metrics.
-            // Android's Skia renderer can place the rightmost columns on a second page,
-            // so constrain the complete report range to exactly one A4 page.
+            // The report always fills the page width; it is never shrunk to fit the height.
+            // Whatever does not fit continues on the next page.
             print.FitWorksheetWidthToPages = 1;
-            print.FitWorksheetHeightToPages = 1;
+            print.FitWorksheetHeightToPages = 0;
+            ShrinkTrailingBlankRows(sheet, reportEndRow, print);
 
             workbook.Save(temporaryPdf, new PdfSaveOptions
             {
@@ -96,6 +96,45 @@ public sealed class PdfReportExporter
             if (File.Exists(temporaryExcel)) File.Delete(temporaryExcel);
             if (File.Exists(temporaryPdf)) File.Delete(temporaryPdf);
         }
+    }
+
+    // At full page width the template is slightly taller than A4 because of the empty filler
+    // rows at the bottom of the comment blocks. Those blank rows are made lower (only as much
+    // as needed) so a report whose content fits one page does not get a second page holding
+    // nothing but border lines. Rows with any text, including merged text blocks, are kept.
+    private static void ShrinkTrailingBlankRows(ExcelWorksheet sheet, int reportEndRow, ExcelPrintOptions print)
+    {
+        const double a4Width = 595.28, a4Height = 841.89, pointsPerInch = 72, minimumRowHeight = 2;
+        var printableWidth = a4Width - (print.LeftMargin + print.RightMargin) * pointsPerInch;
+        var printableHeight = a4Height - (print.TopMargin + print.BottomMargin) * pointsPerInch;
+        var rangeWidth = Enumerable.Range(0, 13).Sum(column => sheet.Columns[column].GetWidth(LengthUnit.Point));
+        var scale = Math.Min(1, printableWidth / rangeWidth);
+        // A small reserve for rounding in the renderer's own pagination.
+        var pageHeightInSheetPoints = printableHeight / scale * 0.99;
+
+        var rowHeights = Enumerable.Range(0, reportEndRow)
+            .Select(row => sheet.Rows[row].GetHeight(LengthUnit.Point))
+            .ToArray();
+        var excess = rowHeights.Sum() - pageHeightInSheetPoints;
+        for (var row = reportEndRow - 1; row >= 0 && excess > 0 && IsBlankRow(sheet, row); row--)
+        {
+            var reduction = Math.Min(excess, rowHeights[row] - minimumRowHeight);
+            if (reduction <= 0) continue;
+            sheet.Rows[row].SetHeight(rowHeights[row] - reduction, LengthUnit.Point);
+            excess -= reduction;
+        }
+    }
+
+    private static bool IsBlankRow(ExcelWorksheet sheet, int row)
+    {
+        for (var column = 0; column < 13; column++)
+        {
+            var cell = sheet.Cells[row, column];
+            var merged = cell.MergedRange;
+            var valueCell = merged is null ? cell : sheet.Cells[merged.FirstRowIndex, merged.FirstColumnIndex];
+            if (valueCell.ValueType != CellValueType.Null) return false;
+        }
+        return true;
     }
 
     internal static FontSettings CreateFontSettings(string fontCacheDirectory)

@@ -323,6 +323,19 @@ try
     using var pdf = PdfSharp.Pdf.IO.PdfReader.Open(pdfOutput, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
     Check(new FileInfo(pdfOutput).Length > 10_000 && pdf.PageCount == 1,
         "PDF export creates a readable single-page document from the Excel template");
+
+    var longComments = Enumerable.Range(0, 30)
+        .Select(index => new ReportComment(new TimeSpan(7, index, 0), $"Длинный отчёт, запись {index + 1}"))
+        .ToArray();
+    var longPdfData = pdfData with
+    {
+        FirstShift = pdfData.FirstShift with { Comments = longComments },
+        SecondShift = pdfData.SecondShift with { Comments = longComments }
+    };
+    new PdfReportExporter().Export(template, pdfOutput, longPdfData);
+    using var longPdf = PdfSharp.Pdf.IO.PdfReader.Open(pdfOutput, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+    Check(longPdf.PageCount >= 2 && longPdf.Pages[0].Width.Point == pdf.Pages[0].Width.Point,
+        "PDF export continues a long report on the next page instead of shrinking it");
 }
 finally { if (File.Exists(pdfOutput)) File.Delete(pdfOutput); }
 
