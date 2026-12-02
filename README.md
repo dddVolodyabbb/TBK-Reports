@@ -1,19 +1,19 @@
 # ТБК Отчёт
 
-Приложение для подготовки ежедневных отчётов о сварочно-монтажных работах. Оно помогает вести данные по двум сменам, считать сваренные стыки и ремонты, сохранять историю и экспортировать готовые отчёты в Excel и PDF.
+Приложение для подготовки ежедневных отчётов о сварочно-монтажных работах. Оно помогает вести данные по двум сменам, считать сваренные стыки и ремонты, сохранять историю и экспортировать готовые отчёты в Excel и PDF, вести учёт ЗИП.
 
-Актуальная версия: **1.4**.
+Актуальная версия: **2.2**.
 
 ## Скачать
 
 | Устройство | Скачать |
 |---|---|
-| Компьютер с Windows (64-бит) | [**TBK-Report-v1.4-Setup.exe**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v1.4/TBK-Report-v1.4-Setup.exe) — установщик, 41 МБ |
-| Смартфон с Android 6.0 и новее | [**TBK-Report-v1.4-Android.apk**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v1.4/TBK-Report-v1.4-Android.apk) — 44 МБ |
-| Руководство пользователя | [PDF](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v1.4/TBK-Report-v1.4-User-Guide.pdf) · [Word](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v1.4/TBK-Report-v1.4-User-Guide.docx) |
-| Руководство по установке | [PDF](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v1.4/TBK-Report-v1.4-Installation-Guide.pdf) · [Word](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v1.4/TBK-Report-v1.4-Installation-Guide.docx) |
+| Компьютер с Windows 10/11 (64-бит) | [**TBK-Report-v2.2-Setup.exe**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.2/TBK-Report-v2.2-Setup.exe) — установщик, 41 МБ |
+| Смартфон или планшет с Android 6.0 и новее | [**TBK-Report-v2.2-Android.apk**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.2/TBK-Report-v2.2-Android.apk) — 44 МБ |
+| Руководство пользователя 2.x | [PDF](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-v2.1-User-Guide.pdf) · [Word](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-v2.1-User-Guide.docx) |
+| Руководство по установке | [PDF](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-Installation-Guide.pdf) · [Word](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-Installation-Guide.docx) |
 
-Все файлы и список изменений — на странице [релиза v1.4](https://github.com/dddVolodyabbb/TBK-Reports/releases/tag/v1.4).
+Список изменений — на странице [выпуска 2.2](https://github.com/dddVolodyabbb/TBK-Reports/releases/tag/v2.2), все выпуски — в разделе [Releases](https://github.com/dddVolodyabbb/TBK-Reports/releases).
 
 ## Возможности
 
@@ -31,6 +31,7 @@
 - история отчётов с просмотром, исправлением и удалением записей;
 - расчёт дневных и нарастающих месячных итогов;
 - экспорт отчётов в Excel и PDF;
+- учёт ЗИП: справочник деталей, расход в отчёте и отчёт о расходе ЗИП за месяц;
 - автоматический экспорт при сохранении отчёта;
 - резервное копирование и перенос выбранных данных между устройствами.
 
@@ -38,7 +39,7 @@
 
 ### Windows
 
-1. Скачайте `TBK-Report-v1.4-Setup.exe` и запустите его.
+1. Скачайте `TBK-Report-v2.2-Setup.exe` и запустите его.
 2. Если появится окно «Windows защитила ваш компьютер», нажмите «Подробнее» → «Выполнить в любом случае».
 3. На вопрос «Разрешить этому приложению вносить изменения?» ответьте «Да».
 4. Откроется окно «Установка ТБК Отчёт»:
@@ -51,7 +52,7 @@
 
 ### Android
 
-1. Скачайте `TBK-Report-v1.4-Android.apk`.
+1. Скачайте `TBK-Report-v2.2-Android.apk`.
 2. Разрешите установку приложений из используемого браузера или файлового менеджера.
 3. Откройте APK и подтвердите установку. Google Play Защита может показать предупреждение, поскольку приложение распространяется вне Google Play.
 
@@ -67,7 +68,8 @@
 ## Документация
 
 - [Возможности программы](<docs/ТБК Отчёт — возможности программы.md>)
-- [Руководство пользователя](<docs/ТБК Отчёт — руководство пользователя.md>)
+- [Руководство пользователя — Windows](<docs/ТБК Отчёт 2.x — руководство пользователя (Windows).md>)
+- [Руководство пользователя — Android](<docs/ТБК Отчёт 2.x — руководство пользователя (Android).md>)
 - [Руководство по установке](<docs/ТБК Отчёт — руководство по установке.md>)
 
 ## Для разработчиков
