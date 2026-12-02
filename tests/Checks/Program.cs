@@ -1374,6 +1374,154 @@ try
 }
 finally { if (Directory.Exists(openingCheckRoot)) Directory.Delete(openingCheckRoot, true); }
 
+// Monthly opening fields: saved reports of the month are recalculated when the values are
+// saved or replaced, the fields clear in the next month and come back for their own month.
+var openingFlowRoot = Path.Combine(Path.GetTempPath(), $"tbk-opening-flow-{Guid.NewGuid():N}");
+try
+{
+    var flowHistory = new ReportHistoryStore(Path.Combine(openingFlowRoot, "History"));
+    var flowEditor = new MainViewModel(flowHistory,
+        new ReportDefaultsStore(Path.Combine(openingFlowRoot, "settings.json")));
+    FillRequiredHeader(flowEditor);
+    var savedDay = new DateTime(2033, 3, 5);
+    var laterDay = new DateTime(2033, 3, 10);
+    var nextMonthDay = new DateTime(2033, 4, 2);
+    flowEditor.ReportDate = new DateTimeOffset(savedDay);
+    flowEditor.First.StartTime = TimeSpan.FromHours(7);
+    flowEditor.First.FirstJoint = "1";
+    flowEditor.First.LastJoint = "3";
+    flowEditor.First.StopTime = TimeSpan.FromHours(18);
+    flowEditor.First.Repairs = "1";
+    flowEditor.SaveHistoryCommand.Execute(null);
+    var savedFlowReport = flowHistory.Load(savedDay, 1)!;
+    Check(savedFlowReport.FirstShift.LastJoint == "3", "opening flow: report without opening data is saved");
+
+    flowEditor.ReportDate = new DateTimeOffset(laterDay);
+    flowEditor.MonthlyOpeningLastJoint = "500";
+    flowEditor.MonthlyOpeningWelded = "20";
+    flowEditor.MonthlyOpeningRepairs = "2";
+    flowEditor.SaveMonthlyOpeningCommand.Execute(null);
+    var rebasedFlow = flowHistory.Load(savedDay, 1)!;
+    Check(rebasedFlow.FirstShift.FirstJoint == "501" && rebasedFlow.FirstShift.LastJoint == "503",
+        "opening flow: saving opening renumbers the month's saved reports");
+    Check(flowHistory.GetMonthlyTotals(rebasedFlow).Total == new ShiftTotals(23, 3),
+        "opening flow: saved report totals include the opening counts");
+    flowEditor.First.StartTime = TimeSpan.FromHours(7);
+    Check(flowEditor.First.FirstJoint == "504", "opening flow: the next report continues after the saved ones");
+
+    flowEditor.ReportDate = new DateTimeOffset(nextMonthDay);
+    Check(flowEditor.MonthlyOpeningLastJoint == "" && flowEditor.MonthlyOpeningWelded == "" &&
+          flowEditor.MonthlyOpeningRepairs == "", "opening flow: the fields are empty in the next month");
+    Check(flowEditor.First.FirstJoint == "504", "opening flow: joint numbering continues into the next month");
+    var aprilTotals = flowHistory.GetMonthlyTotals(new ReportExportData(nextMonthDay,
+        savedFlowReport.FirstShift with { FirstJoint = "504", LastJoint = "505", Repairs = 0 },
+        savedFlowReport.SecondShift) { Header = savedFlowReport.Header });
+    Check(aprilTotals.Total == new ShiftTotals(2, 0), "opening flow: next month totals start without the opening");
+    flowEditor.ReportDate = new DateTimeOffset(laterDay);
+    Check(flowEditor.MonthlyOpeningLastJoint == "500" && flowEditor.MonthlyOpeningWelded == "20" &&
+          flowEditor.MonthlyOpeningRepairs == "2", "opening flow: the month's own values return");
+
+    flowEditor.MonthlyOpeningLastJoint = "";
+    flowEditor.MonthlyOpeningWelded = "";
+    flowEditor.MonthlyOpeningRepairs = "";
+    flowEditor.SaveMonthlyOpeningCommand.Execute(null);
+    var clearedFlow = flowHistory.Load(savedDay, 1)!;
+    Check(flowHistory.LoadMonthlyOpeningData(laterDay, 1) is null && clearedFlow.FirstShift.FirstJoint == "1" &&
+          flowHistory.GetMonthlyTotals(clearedFlow).Total == new ShiftTotals(3, 1),
+        "opening flow: clearing the opening restores the plain numbers and totals");
+    Check(flowEditor.First.FirstJoint == "4", "opening flow: clearing updates the current report numbers");
+
+    flowEditor.MonthlyOpeningLastJoint = "600";
+    flowEditor.MonthlyOpeningWelded = "30";
+    flowEditor.MonthlyOpeningRepairs = "0";
+    flowEditor.SaveMonthlyOpeningCommand.Execute(null);
+    var replacedFlow = flowHistory.Load(savedDay, 1)!;
+    Check(replacedFlow.FirstShift.FirstJoint == "601" &&
+          flowHistory.GetMonthlyTotals(replacedFlow).Total == new ShiftTotals(33, 1) &&
+          flowEditor.First.FirstJoint == "604",
+        "opening flow: new values renumber and recount the month");
+}
+finally { if (Directory.Exists(openingFlowRoot)) Directory.Delete(openingFlowRoot, true); }
+
+// Monthly opening with two collectors: numbering and fields belong to each collector,
+// monthly totals add up the openings and reports of all collectors.
+var collectorsFlowRoot = Path.Combine(Path.GetTempPath(), $"tbk-opening-collectors-{Guid.NewGuid():N}");
+try
+{
+    var gkHistory = new ReportHistoryStore(Path.Combine(collectorsFlowRoot, "History"));
+    var gkEditor = new MainViewModel(gkHistory,
+        new ReportDefaultsStore(Path.Combine(collectorsFlowRoot, "settings.json")));
+    FillRequiredHeader(gkEditor);
+    var gkDay = new DateTime(2034, 3, 5);
+    var gkLaterDay = new DateTime(2034, 3, 10);
+    var gkNextMonth = new DateTime(2034, 4, 2);
+    void SaveGkReport(string collector, string first, string last, string repairs)
+    {
+        gkEditor.Header.CollectorNumberText = collector;
+        gkEditor.ReportDate = new DateTimeOffset(gkDay);
+        gkEditor.First.StartTime = TimeSpan.FromHours(7);
+        gkEditor.First.FirstJoint = first;
+        gkEditor.First.LastJoint = last;
+        gkEditor.First.StopTime = TimeSpan.FromHours(18);
+        gkEditor.First.Repairs = repairs;
+        gkEditor.SaveHistoryCommand.Execute(null);
+    }
+    void SaveGkOpening(string collector, string lastJoint, string welded, string repairs)
+    {
+        gkEditor.Header.CollectorNumberText = collector;
+        gkEditor.ReportDate = new DateTimeOffset(gkLaterDay);
+        gkEditor.MonthlyOpeningLastJoint = lastJoint;
+        gkEditor.MonthlyOpeningWelded = welded;
+        gkEditor.MonthlyOpeningRepairs = repairs;
+        gkEditor.SaveMonthlyOpeningCommand.Execute(null);
+    }
+    bool OpeningFieldsAre(string lastJoint, string welded, string repairs) =>
+        gkEditor.MonthlyOpeningLastJoint == lastJoint && gkEditor.MonthlyOpeningWelded == welded &&
+        gkEditor.MonthlyOpeningRepairs == repairs;
+
+    SaveGkReport("1", "1", "3", "1");
+    SaveGkReport("2", "1", "2", "0");
+    Check(gkHistory.Load(gkDay, 1)?.FirstShift.LastJoint == "3" && gkHistory.Load(gkDay, 2)?.FirstShift.LastJoint == "2",
+        "opening collectors: both collectors' reports are saved for one date");
+
+    SaveGkOpening("1", "500", "20", "2");
+    Check(gkHistory.Load(gkDay, 1)?.FirstShift.FirstJoint == "501" && gkHistory.Load(gkDay, 2)?.FirstShift.FirstJoint == "1",
+        "opening collectors: ГК 1 opening renumbers only ГК 1 reports");
+    Check(gkHistory.GetMonthlyTotals(gkHistory.Load(gkDay, 1)!).Total == new ShiftTotals(23, 3) &&
+          gkHistory.GetMonthlyTotals(gkHistory.Load(gkDay, 2)!).Total == new ShiftTotals(5, 1),
+        "opening collectors: ГК 1 opening counts for ГК 1 reports, not for ГК 2 reports");
+    gkEditor.Header.CollectorNumberText = "2";
+    Check(OpeningFieldsAre("", "", ""), "opening collectors: ГК 2 fields stay empty after saving ГК 1 opening");
+    gkEditor.First.StartTime = TimeSpan.FromHours(7);
+    Check(gkEditor.First.FirstJoint == "3", "opening collectors: ГК 2 numbering ignores ГК 1 opening");
+
+    SaveGkOpening("2", "700", "5", "1");
+    Check(gkHistory.Load(gkDay, 2)?.FirstShift.FirstJoint == "701" && gkHistory.Load(gkDay, 2)?.FirstShift.LastJoint == "702" &&
+          gkHistory.Load(gkDay, 1)?.FirstShift.FirstJoint == "501",
+        "opening collectors: ГК 2 opening renumbers only ГК 2 reports");
+    Check(gkHistory.GetMonthlyTotals(gkHistory.Load(gkDay, 1)!).Total == new ShiftTotals(23, 3) &&
+          gkHistory.GetMonthlyTotals(gkHistory.Load(gkDay, 2)!).Total == new ShiftTotals(10, 2),
+        "opening collectors: totals add every earlier report of the month and only the own collector's opening");
+    gkEditor.Header.CollectorNumberText = "1";
+    Check(OpeningFieldsAre("500", "20", "2"), "opening collectors: switching to ГК 1 shows its own values");
+    gkEditor.Header.CollectorNumberText = "2";
+    Check(OpeningFieldsAre("700", "5", "1"), "opening collectors: switching to ГК 2 shows its own values");
+
+    gkEditor.ReportDate = new DateTimeOffset(gkNextMonth);
+    Check(OpeningFieldsAre("", "", "") && gkEditor.First.FirstJoint == "703",
+        "opening collectors: ГК 2 fields clear next month and numbering continues");
+    gkEditor.Header.CollectorNumberText = "1";
+    Check(OpeningFieldsAre("", "", "") && gkEditor.First.FirstJoint == "504",
+        "opening collectors: ГК 1 fields clear next month and numbering continues");
+
+    SaveGkOpening("1", "", "", "");
+    Check(gkHistory.Load(gkDay, 1)?.FirstShift.FirstJoint == "1" && gkHistory.Load(gkDay, 2)?.FirstShift.FirstJoint == "701" &&
+          gkHistory.GetMonthlyTotals(gkHistory.Load(gkDay, 1)!).Total == new ShiftTotals(3, 1) &&
+          gkHistory.GetMonthlyTotals(gkHistory.Load(gkDay, 2)!).Total == new ShiftTotals(10, 2),
+        "opening collectors: clearing ГК 1 opening recounts ГК 1 and leaves ГК 2 unchanged");
+}
+finally { if (Directory.Exists(collectorsFlowRoot)) Directory.Delete(collectorsFlowRoot, true); }
+
 // Repairs are required for a shift with welding, optional for a comment-only shift,
 // and a zero count is exported as a dash.
 var repairsRoot = Path.Combine(Path.GetTempPath(), $"tbk-repairs-{Guid.NewGuid():N}");

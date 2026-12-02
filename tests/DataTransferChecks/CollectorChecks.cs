@@ -31,16 +31,19 @@ internal static class CollectorChecks
         Check(history.Load(firstDate, 1)!.FirstShift.FirstJoint == "1001", "Collector opening did not rebase its report.");
         var current = first with { Date = firstDate.AddDays(4) };
         var totals = history.GetMonthlyTotals(current);
-        // The month counts every collector: openings 100+20+30 and 5+2+3, reports 10+20, current 10.
-        Check(totals.Total.Welded == 190 && totals.Total.Repairs == 16, "Monthly totals did not add up all collectors.");
+        // The month counts every collector's reports (10+20, current 10), but only the own
+        // collector's opening (ГК 1: 20 joints, 2 repairs); other collectors' openings are not added.
+        Check(totals.Total.Welded == 60 && totals.Total.Repairs == 8, "Monthly totals did not add up all collectors.");
         var thirdCollectorTotals = history.GetMonthlyTotals(current with { Header = header with { CollectorNumber = 3 } });
-        Check(thirdCollectorTotals.Total.Welded == 190 && thirdCollectorTotals.Total.Repairs == 16,
-            "A new collector restarted the monthly totals.");
+        // ГК 3 has no opening: the month's reports (30 joints, 4 repairs) plus the current 10/2.
+        Check(thirdCollectorTotals.Total.Welded == 40 && thirdCollectorTotals.Total.Repairs == 6,
+            "A new collector restarted the monthly totals or took another collector's opening.");
         var nextMonthTotals = history.GetMonthlyTotals(current with { Date = firstDate.AddMonths(1) });
         Check(nextMonthTotals.Total.Welded == 10 && nextMonthTotals.Total.Repairs == 2,
             "Monthly totals did not restart with the new month.");
         var sameDayLater = history.GetMonthlyTotals(first with { Date = firstDate.AddDays(1), Header = header with { CollectorNumber = 3 } });
-        Check(sameDayLater.Total.Welded == 150 + 10 + 20 + 10,
+        // ГК 3 (no opening) on day 2: ГК 1 day 1 (10) and ГК 2 day 2 (20) come first, then its own 10.
+        Check(sameDayLater.Total.Welded == 10 + 20 + 10,
             "A same-day report of a lower collector number was not counted before a higher one.");
         Check(history.LoadMonthlyOpeningData(firstDate, 1) == new MonthlyOpeningData(1000, 20, 2) &&
             history.LoadMonthlyOpeningData(firstDate, 2) == new MonthlyOpeningData(2000, 30, 3) &&

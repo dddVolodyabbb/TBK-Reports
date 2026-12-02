@@ -316,15 +316,16 @@ public sealed class ReportHistoryStore
     public MonthlyReportTotals GetMonthlyTotals(ReportExportData current)
     {
         // Monthly totals belong to the month, not to a collector: a new collector restarts
-        // joint numbering only, the month keeps counting. All collectors' reports and opening
-        // data of the month are added up. The current form replaces its saved record; later
-        // reports (later dates, or the same date after it in history order) are excluded.
+        // joint numbering only, the month keeps counting. All collectors' reports of the month
+        // are added up. Opening data describe a collector taken over already started, so they
+        // count only for reports of that same collector. The current form replaces its saved
+        // record; later reports (later dates, or the same date after it in history order) are excluded.
         var month = ReadMonthFile(current.Date);
         var order = current.Header?.CollectorNumber ?? -1;
         var earlier = month.Reports.Where(report => report.Date.Date < current.Date.Date ||
             report.Date.Date == current.Date.Date && (report.Header?.CollectorNumber ?? -1) < order);
-        var opening = month.Openings.Aggregate(new ShiftTotals(null, null),
-            (total, item) => AddTotals(total, new ShiftTotals(item.Data.Welded, item.Data.Repairs)));
+        var ownOpening = FindOpening(month, current.Header?.CollectorNumber);
+        var opening = new ShiftTotals(ownOpening?.Welded, ownOpening?.Repairs);
         var baseline = AddTotals(opening,
             Sum(earlier.SelectMany(report => new[] { report.FirstShift, report.SecondShift })));
         var afterFirst = AddTotals(baseline, Sum(new[] { current.FirstShift }));
