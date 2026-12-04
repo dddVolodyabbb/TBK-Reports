@@ -52,7 +52,33 @@
   <ScrollViewer Grid.Row="1">
                 <StackPanel Spacing="8">
                   <StackPanel IsVisible="{Binding IsHistoryMonthListVisible}" Spacing="8">
+                    <!-- Filters narrow the months, their report counts and the day lists to the matching reports. -->
+                    <Border Classes="HistoryGroup" HorizontalAlignment="Left" IsVisible="{Binding !IsHistoryEmpty}">
+                      <StackPanel Spacing="8">
+                        <TextBlock Text="Фильтр отчётов" FontSize="15" FontWeight="SemiBold" />
+                        <WrapPanel>
+                          <StackPanel Spacing="4" Margin="0,0,12,8">
+                            <TextBlock Text="Диаметр трубы" />
+                            <ComboBox ItemsSource="{Binding HistoryDiameterOptions}" SelectedItem="{Binding HistoryDiameterFilter}"
+                                      MinWidth="160" MinHeight="40" />
+                          </StackPanel>
+                          <StackPanel Spacing="4" Margin="0,0,12,8">
+                            <TextBlock Text="№ Газового коллектора" />
+                            <ComboBox ItemsSource="{Binding HistoryCollectorOptions}" SelectedItem="{Binding HistoryCollectorFilter}"
+                                      MinWidth="160" MinHeight="40" />
+                          </StackPanel>
+                          <StackPanel Spacing="4" Margin="0,0,12,8">
+                            <TextBlock Text="Техник" />
+                            <ComboBox ItemsSource="{Binding HistoryTechnicianOptions}" SelectedItem="{Binding HistoryTechnicianFilter}"
+                                      MinWidth="220" MinHeight="40" />
+                          </StackPanel>
+                          <Button Content="✕ Сбросить фильтр" Command="{Binding ResetHistoryFiltersCommand}"
+                                  IsVisible="{Binding IsHistoryFilterActive}" MinHeight="40" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                        </WrapPanel>
+                      </StackPanel>
+                    </Border>
                     <TextBlock Text="Выберите месяц и год" FontSize="17" />
+                    <TextBlock Text="Нет отчётов по выбранному фильтру." IsVisible="{Binding IsHistoryFilterEmpty}" />
                     <ItemsControl ItemsSource="{Binding HistoryMonths}">
                       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
@@ -67,6 +93,7 @@
                   </StackPanel>
                   <StackPanel IsVisible="{Binding IsHistoryDayListVisible}" Spacing="8">
                     <TextBlock Text="Выберите день" FontSize="17" />
+                    <TextBlock Text="{Binding HistoryFilterText}" IsVisible="{Binding IsHistoryFilterActive}" Opacity="0.7" />
                     <ItemsControl ItemsSource="{Binding HistoryDays}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:HistoryDayItem">

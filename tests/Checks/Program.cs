@@ -1582,6 +1582,44 @@ try
 }
 finally { if (Directory.Exists(repairsRoot)) Directory.Delete(repairsRoot, true); }
 
+// History filters: pipe diameter, collector and technician narrow the months, their counts and the day lists.
+var filterRoot = Path.Combine(Path.GetTempPath(), $"tbk-history-filter-{Guid.NewGuid():N}");
+try
+{
+    var filterStore = new ReportHistoryStore(Path.Combine(filterRoot, "History"));
+    var emptyShift = new ShiftReportData("", "", null, null, null, Array.Empty<ReportComment>());
+    ReportExportData FilterReport(DateTime date, int? collector, string pipe, string technician) =>
+        new(date, emptyShift, emptyShift)
+        {
+            Header = new ReportHeaderData("З", "П", "У", "К", pipe, technician, "", "", "", collector)
+        };
+    filterStore.Save(FilterReport(new DateTime(2031, 1, 10), 1, "426х12", "Иванов И.И."));
+    filterStore.Save(FilterReport(new DateTime(2031, 1, 11), 2, "530x10", "Петров П.П."));
+    filterStore.Save(FilterReport(new DateTime(2031, 2, 3), 1, "426х12", "Петров П.П."));
+    var filterEditor = new MainViewModel(filterStore, new ReportDefaultsStore(Path.Combine(filterRoot, "settings.json")));
+    filterEditor.OpenHistoryCommand.Execute(null);
+    Check(filterEditor.HistoryDiameterOptions.SequenceEqual(new[] { "Все", "426", "530" }) &&
+          filterEditor.HistoryCollectorOptions.SequenceEqual(new[] { "Все", "ГК 1", "ГК 2" }) &&
+          filterEditor.HistoryTechnicianOptions.SequenceEqual(new[] { "Все", "Иванов И.И.", "Петров П.П." }),
+        "history filter options come from the saved reports");
+    filterEditor.HistoryTechnicianFilter = "Петров П.П.";
+    Check(filterEditor.HistoryMonths.Count == 2 && filterEditor.HistoryMonths.All(month => month.ReportCount == 1),
+        "the technician filter counts only that technician's reports");
+    filterEditor.HistoryDiameterFilter = "530";
+    Check(filterEditor.HistoryMonths.Count == 1 && filterEditor.HistoryMonths[0].Month == 1,
+        "filters combine: months without matching reports disappear");
+    filterEditor.SelectHistoryMonthCommand.Execute(filterEditor.HistoryMonths[0]);
+    Check(filterEditor.HistoryDays.Count == 1 && filterEditor.HistoryDays[0].CollectorNumber == 2,
+        "the day list shows only the matching reports");
+    filterEditor.BackToHistoryMonthsCommand.Execute(null);
+    filterEditor.HistoryCollectorFilter = "ГК 1";
+    Check(filterEditor.IsHistoryFilterEmpty && filterEditor.HistoryMonths.Count == 0, "no matching report shows the empty filter note");
+    filterEditor.ResetHistoryFiltersCommand.Execute(null);
+    Check(!filterEditor.IsHistoryFilterActive && filterEditor.HistoryMonths.Sum(month => month.ReportCount) == 3,
+        "resetting the filter shows every report again");
+}
+finally { if (Directory.Exists(filterRoot)) Directory.Delete(filterRoot, true); }
+
 // Changing the collector in the middle of a day: the editor saves one report per collector for the same date.
 var sameDayRoot = Path.Combine(Path.GetTempPath(), $"tbk-same-day-{Guid.NewGuid():N}");
 try

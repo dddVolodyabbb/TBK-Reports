@@ -769,7 +769,7 @@ public partial class ReportViewModel : ViewModelBase
         SelectedHistoryReport = null;
         HistoryDays.Clear();
         if (month is not null)
-            foreach (var day in history.GetReports(month.Year, month.Month).Select(key => new HistoryDayItem(key.Date, key.CollectorNumber, key.IdleDisplay)))
+            foreach (var day in GetFilteredReports(month.Year, month.Month).Select(key => new HistoryDayItem(key.Date, key.CollectorNumber, key.IdleDisplay)))
                 HistoryDays.Add(day);
         NotifyHistorySelection();
     }
@@ -812,7 +812,7 @@ public partial class ReportViewModel : ViewModelBase
         if (index < 0) return null;
         for (var i = index; i >= 0 && i < months.Count; i += forward ? 1 : -1)
         {
-            var ordered = history.GetReports(months[i].Year, months[i].Month)
+            var ordered = GetFilteredReports(months[i].Year, months[i].Month)
                 .OrderBy(item => item.Date).ThenBy(item => item.CollectorNumber ?? -1)
                 .Select(item => new HistoryReportKey(item.Date, item.CollectorNumber)).ToList();
             if (i != index) return ordered.Count == 0 ? null : forward ? ordered[0] : ordered[^1];
@@ -1240,8 +1240,9 @@ public partial class ReportViewModel : ViewModelBase
         SelectedHistoryReport = null;
         HistoryDays.Clear();
         HistoryMonths.Clear();
-        foreach (var month in history.GetMonths()) HistoryMonths.Add(new HistoryMonthItem(month.Year, month.Month, month.ReportCount));
-        IsHistoryEmpty = HistoryMonths.Count == 0;
+        var reports = history.GetAllReports();
+        LoadHistoryFilterOptions(reports);
+        LoadHistoryMonths(reports);
         NotifyHistorySelection();
     }
 

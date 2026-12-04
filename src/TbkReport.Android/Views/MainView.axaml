@@ -53,6 +53,7 @@
               <MenuItem Header="Настройки" Command="{Binding OpenSettingsCommand}" MinHeight="56" MinWidth="260" FontSize="18" Padding="16,12" />
               <!-- The version, like Windows «Справка»: shown only, not a command. -->
               <MenuItem Header="{x:Static services:AppVersion.AboutText}" IsEnabled="False" MinHeight="48" MinWidth="260" FontSize="15" Padding="16,8" />
+              <MenuItem Header="Разработчик: Логно В. В." IsEnabled="False" MinHeight="48" MinWidth="260" FontSize="15" Padding="16,8" />
             </MenuFlyout>
           </Button.Flyout>
         </Button>

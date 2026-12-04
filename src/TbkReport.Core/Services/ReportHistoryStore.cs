@@ -67,8 +67,21 @@ public sealed class ReportHistoryStore
 
     /// <summary>Reports of one month as date and collector, newest first; a date may hold one report per collector.</summary>
     public IReadOnlyList<HistoryReportEntry> GetReports(int year, int month) => ReadMonth(new DateTime(year, month, 1))
-        .Select(report => new HistoryReportEntry(report.Date.Date, report.Header?.CollectorNumber, report.IdleDisplay))
+        .Select(ToEntry)
         .OrderByDescending(key => key.Date).ThenBy(key => key.CollectorNumber ?? -1).ToArray();
+
+    /// <summary>Every stored report as a list entry (with pipe and technicians for the history filters), newest first.</summary>
+    public IReadOnlyList<HistoryReportEntry> GetAllReports() => GetStoredMonthKeys()
+        .SelectMany(month => ReadMonth(month)).Select(ToEntry)
+        .OrderByDescending(key => key.Date).ThenBy(key => key.CollectorNumber ?? -1).ToArray();
+
+    private static HistoryReportEntry ToEntry(ReportExportData report) => new(
+        report.Date.Date, report.Header?.CollectorNumber, report.IdleDisplay, report.Header?.Pipe?.Trim() ?? "",
+        new[]
+        {
+            report.Header?.FirstShiftTechnician1, report.Header?.FirstShiftTechnician2,
+            report.Header?.SecondShiftTechnician1, report.Header?.SecondShiftTechnician2
+        }.Select(name => name?.Trim() ?? "").Where(name => name.Length > 0).ToArray());
 
     /// <summary>Every stored report as date and collector.</summary>
     public IReadOnlyList<HistoryReportKey> GetReportKeys() => GetStoredMonthKeys()
@@ -436,5 +449,6 @@ public sealed class ReportHistoryStore
 
 public sealed record HistoryReportKey(DateTime Date, int? CollectorNumber);
 /// <summary>A report in the history day list; <see cref="IdleDisplay"/> is its downtime badge text, empty when none.</summary>
-public sealed record HistoryReportEntry(DateTime Date, int? CollectorNumber, string IdleDisplay);
+public sealed record HistoryReportEntry(DateTime Date, int? CollectorNumber, string IdleDisplay,
+    string Pipe = "", IReadOnlyList<string>? Technicians = null);
 public sealed record HistoryMonthSnapshot(DateTime Month, ReportExportData[] Reports, MonthlyOpeningEntry[] Openings);
