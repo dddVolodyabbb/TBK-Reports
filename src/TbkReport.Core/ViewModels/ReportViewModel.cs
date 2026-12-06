@@ -197,8 +197,10 @@ public partial class ReportViewModel : ViewModelBase
     [ObservableProperty] private string editingHistoryNotice = "";
     [ObservableProperty] private string exportDirectory = "";
     [ObservableProperty] private string monthlyOpeningLastJoint = "";
-    [ObservableProperty] private string monthlyOpeningWelded = "";
-    [ObservableProperty] private string monthlyOpeningRepairs = "";
+    [ObservableProperty] private string monthlyOpeningFirstWelded = "";
+    [ObservableProperty] private string monthlyOpeningSecondWelded = "";
+    [ObservableProperty] private string monthlyOpeningFirstRepairs = "";
+    [ObservableProperty] private string monthlyOpeningSecondRepairs = "";
     public string MonthlyOpeningScope => Header.CollectorNumber is { } number
         ? $"Начальные данные для ГК {number}"
         : "Начальные данные для отчётов без ГК";
@@ -1150,8 +1152,10 @@ public partial class ReportViewModel : ViewModelBase
     {
         var opening = history.LoadMonthlyOpeningData(date, Header.CollectorNumber);
         MonthlyOpeningLastJoint = opening?.LastJoint?.ToString(CultureInfo.InvariantCulture) ?? "";
-        MonthlyOpeningWelded = opening?.Welded?.ToString(CultureInfo.InvariantCulture) ?? "";
-        MonthlyOpeningRepairs = opening?.Repairs?.ToString(CultureInfo.InvariantCulture) ?? "";
+        MonthlyOpeningFirstWelded = opening?.FirstWelded?.ToString(CultureInfo.InvariantCulture) ?? "";
+        MonthlyOpeningSecondWelded = opening?.SecondWelded?.ToString(CultureInfo.InvariantCulture) ?? "";
+        MonthlyOpeningFirstRepairs = opening?.FirstRepairs?.ToString(CultureInfo.InvariantCulture) ?? "";
+        MonthlyOpeningSecondRepairs = opening?.SecondRepairs?.ToString(CultureInfo.InvariantCulture) ?? "";
     }
 
     [RelayCommand]
@@ -1161,8 +1165,10 @@ public partial class ReportViewModel : ViewModelBase
         {
             var opening = new MonthlyOpeningData(
                 ParseOpeningValue(MonthlyOpeningLastJoint, "последний номер стыка", positive: true),
-                ParseOpeningValue(MonthlyOpeningWelded, "количество сваренных стыков", positive: false),
-                ParseOpeningValue(MonthlyOpeningRepairs, "количество ремонтов", positive: false));
+                ParseOpeningValue(MonthlyOpeningFirstWelded, "сварено стыков первой сменой", positive: false),
+                ParseOpeningValue(MonthlyOpeningFirstRepairs, "ремонтов первой смены", positive: false),
+                ParseOpeningValue(MonthlyOpeningSecondWelded, "сварено стыков второй сменой", positive: false),
+                ParseOpeningValue(MonthlyOpeningSecondRepairs, "ремонтов второй смены", positive: false));
             var existing = history.LoadMonthlyOpeningData(CurrentReportDate, Header.CollectorNumber);
             if (existing == opening)
             {

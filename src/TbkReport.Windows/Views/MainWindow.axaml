@@ -176,15 +176,19 @@
                            Foreground="#FFE53935" FontWeight="Bold" FontSize="16" />
                 <TextBlock Text="Заполняйте этот раздел, только если принимаете коллектор, который уже начали варить другие техники, и их отчётов нет в программе." TextWrapping="Wrap" />
                 <TextBlock Text="Значения возьмите из последнего отчёта техника, которого меняете. Они сохраняются для месяца из даты отчёта и для ГК из шапки." TextWrapping="Wrap" Opacity="0.75" />
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="8">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="8">
                   <TextBlock Grid.Row="0" Text="Последний номер стыка" VerticalAlignment="Center" />
                   <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding MonthlyOpeningLastJoint, Mode=TwoWay}" PlaceholderText="Например, 274" />
-                  <TextBlock Grid.Row="1" Text="Сварено стыков за месяц" VerticalAlignment="Center" />
-                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MonthlyOpeningWelded, Mode=TwoWay}" PlaceholderText="Например, 21" />
-                  <TextBlock Grid.Row="2" Text="Ремонтов за месяц" VerticalAlignment="Center" />
-                  <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MonthlyOpeningRepairs, Mode=TwoWay}" PlaceholderText="Например, 3" />
+                  <TextBlock Grid.Row="1" Text="Сварено стыков за месяц, первая смена" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MonthlyOpeningFirstWelded, Mode=TwoWay}" PlaceholderText="Например, 12" />
+                  <TextBlock Grid.Row="2" Text="Сварено стыков за месяц, вторая смена" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MonthlyOpeningSecondWelded, Mode=TwoWay}" PlaceholderText="Например, 9" />
+                  <TextBlock Grid.Row="3" Text="Ремонтов за месяц, первая смена" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding MonthlyOpeningFirstRepairs, Mode=TwoWay}" PlaceholderText="Например, 2" />
+                  <TextBlock Grid.Row="4" Text="Ремонтов за месяц, вторая смена" VerticalAlignment="Center" />
+                  <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding MonthlyOpeningSecondRepairs, Mode=TwoWay}" PlaceholderText="Например, 1" />
                 </Grid>
-                <TextBlock Text="Если какое-то значение неизвестно, оставьте поле пустым. Чтобы удалить ошибочные данные, очистите все три поля и нажмите «Сохранить начальные данные»." TextWrapping="Wrap" Opacity="0.75" />
+                <TextBlock Text="Если какое-то значение неизвестно, оставьте поле пустым. Чтобы удалить ошибочные данные, очистите все поля и нажмите «Сохранить начальные данные»." TextWrapping="Wrap" Opacity="0.75" />
               </StackPanel>
             </ScrollViewer>
           </TabItem>

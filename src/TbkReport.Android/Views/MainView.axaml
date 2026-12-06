@@ -136,6 +136,7 @@
                     IsVisible="{Binding IsSparesSectionVisible}">
           <Ellipse Classes="section-indicator" Classes.active="{Binding IsSpareStockVisible}" />
           <Ellipse Classes="section-indicator" Classes.active="{Binding IsSparePartsVisible}" />
+          <Ellipse Classes="section-indicator" Classes.active="{Binding IsSpareMonthVisible}" />
         </StackPanel>
         <Border Grid.Row="2" IsVisible="{Binding Report.IsEditingHistoryReport}" Background="#FFFFC107" Padding="12" Margin="12,0,12,8">
           <StackPanel Spacing="8">

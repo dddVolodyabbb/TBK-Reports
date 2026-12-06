@@ -24,8 +24,11 @@
           <TextBlock Text="{Binding PartValidation}" Foreground="OrangeRed" TextWrapping="Wrap"
                      IsVisible="{Binding PartValidation, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <Button Content="{Binding PartActionText}" Command="{Binding AddOrSavePartCommand}" MinHeight="56"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <!-- A long label wraps onto two lines instead of being cut off on a narrow phone. -->
+            <Button Command="{Binding AddOrSavePartCommand}" MinHeight="56"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+              <TextBlock Text="{Binding PartActionText}" TextWrapping="Wrap" TextAlignment="Center" />
+            </Button>
             <Button Grid.Column="1" Content="Отмена" Command="{Binding CancelPartEditCommand}" MinHeight="56"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
           </Grid>

@@ -11,6 +11,9 @@ namespace TbkReport.Mobile;
 
 public sealed class App : Application
 {
+    // The selectable text whose copy menu was opened by holding it, until the finger is lifted.
+    private static SelectableTextBlock? heldText;
+
     public override void Initialize()
     {
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
@@ -42,6 +45,28 @@ public sealed class App : Application
         Styles.Add(new Style(selector => selector.OfType<MenuItem>().Class("MailUnavailable"))
         {
             Setters = { new Setter(Visual.OpacityProperty, 0.45) }
+        });
+        // A finger cannot drag a selection inside a scrolling list, so «Копировать» stayed grey.
+        // Holding a selectable text selects all of it before the copy menu opens: the whole name is copied.
+        // Lifting the finger would move the selection end to the touch point, so it is selected again then.
+        Control.ContextRequestedEvent.AddClassHandler<SelectableTextBlock>((text, _) =>
+        {
+            text.SelectAll();
+            heldText = text;
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel | Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        Avalonia.Input.InputElement.PointerReleasedEvent.AddClassHandler<SelectableTextBlock>((text, _) =>
+        {
+            if (!ReferenceEquals(heldText, text)) return;
+            heldText = null;
+            text.SelectAll();
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        // The text menus in Russian, without keyboard shortcuts that mean nothing on a phone.
+        Resources["StringTextFlyoutCopyText"] = "Копировать";
+        Resources["StringTextFlyoutCutText"] = "Вырезать";
+        Resources["StringTextFlyoutPasteText"] = "Вставить";
+        Styles.Add(new Style(selector => selector.OfType<MenuItem>().Template().Name("PART_InputGestureText"))
+        {
+            Setters = { new Setter(Visual.IsVisibleProperty, false) }
         });
     }
 

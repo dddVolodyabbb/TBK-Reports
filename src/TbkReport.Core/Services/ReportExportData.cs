@@ -114,8 +114,31 @@ public sealed record ShiftTotals(int? Welded, int? Repairs)
         ? (repairs / (double)Welded.Value).ToString("P2", System.Globalization.CultureInfo.InvariantCulture)
         : "0.00%";
 }
-// Shift columns are successive month-to-date snapshots, not quantities to sum.
+// Month-to-date totals of each shift on its own (the first shift column counts first shifts only) and of both.
 public sealed record MonthlyReportTotals(ShiftTotals First, ShiftTotals Second, ShiftTotals Total);
-public sealed record MonthlyOpeningData(int? LastJoint, int? Welded, int? Repairs);
+/// <summary>
+/// Opening data of a collector taken over in mid-month: its last joint number and what each shift had already
+/// welded and repaired this month. Files written before the split hold one welded/repairs pair under the
+/// first shift's names, so those counts read as the first shift's and the month total stays the same.
+/// </summary>
+public sealed record MonthlyOpeningData(
+    int? LastJoint,
+    [property: System.Text.Json.Serialization.JsonPropertyName("Welded")] int? FirstWelded,
+    [property: System.Text.Json.Serialization.JsonPropertyName("Repairs")] int? FirstRepairs,
+    int? SecondWelded = null,
+    int? SecondRepairs = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ShiftTotals First => new(FirstWelded, FirstRepairs);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ShiftTotals Second => new(SecondWelded, SecondRepairs);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsEmpty => LastJoint is null && FirstWelded is null && FirstRepairs is null &&
+        SecondWelded is null && SecondRepairs is null;
+    /// <summary>The last joint is positive and the counts are not negative; empty fields pass.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsValid => LastJoint is not <= 0 && FirstWelded is not < 0 && FirstRepairs is not < 0 &&
+        SecondWelded is not < 0 && SecondRepairs is not < 0;
+}
 public sealed record MonthlyOpeningEntry(int? CollectorNumber, MonthlyOpeningData Data);
 public sealed record HistoryMonthData(int Year, int Month, int ReportCount);

@@ -35,6 +35,15 @@ foreach ($headingLine in $lines) {
     $slugBookmarks[(Get-HeadingSlug $headingText)] = "section$bookmarkNumber"
     $bookmarkNumber++
 }
+# Figures get bookmarks too: [рисунок 8](#рисунок-8) jumps to the picture captioned «Рисунок 8. …».
+# On GitHub the same link lands on the <a id="рисунок-8"></a> line written above the picture.
+$figureBookmarks = @{}
+foreach ($figureLine in $lines) {
+    if ($figureLine -match '^!\[Рисунок (\d+)\.') {
+        $figureBookmarks[$Matches[1]] = "figure$($Matches[1])"
+        $slugBookmarks["рисунок-$($Matches[1])"] = "figure$($Matches[1])"
+    }
+}
 
 # Turns text with [label](#anchor) links into Word runs; section links become internal hyperlinks.
 function ConvertTo-Runs([string]$text) {
@@ -69,6 +78,8 @@ $maxImageWidth = (11906 - 1134 - 1134) * $emuPerTwip
 $maxImageHeight = 7200 * $emuPerTwip
 foreach ($line in $lines) {
     if ([string]::IsNullOrWhiteSpace($line)) { continue }
+    # A GitHub anchor line above a picture; in Word the picture itself carries the bookmark.
+    if ($line -match '^<a id="[^"]+"></a>$') { continue }
     if ($line -eq '---') {
         $insideContents = $false
         [void]$paragraphs.Append('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
@@ -88,7 +99,13 @@ foreach ($line in $lines) {
         $number = $images.Count + 1
         $images.Add([pscustomobject]@{ Path = $imagePath; Name = "image$number.png"; Id = "rIdImg$number" })
         $alt = [System.Security.SecurityElement]::Escape($caption)
-        [void]$paragraphs.Append("<w:p><w:pPr><w:keepNext/><w:jc w:val=`"center`"/><w:spacing w:before=`"120`" w:after=`"40`"/></w:pPr><w:r><w:drawing><wp:inline distT=`"0`" distB=`"0`" distL=`"0`" distR=`"0`"><wp:extent cx=`"$cx`" cy=`"$cy`"/><wp:docPr id=`"$number`" name=`"Рисунок $number`" descr=`"$alt`"/><a:graphic xmlns:a=`"http://schemas.openxmlformats.org/drawingml/2006/main`"><a:graphicData uri=`"http://schemas.openxmlformats.org/drawingml/2006/picture`"><pic:pic xmlns:pic=`"http://schemas.openxmlformats.org/drawingml/2006/picture`"><pic:nvPicPr><pic:cNvPr id=`"$number`" name=`"image$number.png`"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=`"rIdImg$number`"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=`"0`" y=`"0`"/><a:ext cx=`"$cx`" cy=`"$cy`"/></a:xfrm><a:prstGeom prst=`"rect`"><a:avLst/></a:prstGeom><a:ln w=`"6350`"><a:solidFill><a:srgbClr val=`"BFC5CC`"/></a:solidFill></a:ln></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>")
+        $figureStart = ''; $figureEnd = ''
+        if ($caption -match '^Рисунок (\d+)\.' -and $figureBookmarks.ContainsKey($Matches[1])) {
+            $figureStart = "<w:bookmarkStart w:id=`"$bookmarkId`" w:name=`"$($figureBookmarks[$Matches[1]])`"/>"
+            $figureEnd = "<w:bookmarkEnd w:id=`"$bookmarkId`"/>"
+            $bookmarkId++
+        }
+        [void]$paragraphs.Append("<w:p><w:pPr><w:keepNext/><w:jc w:val=`"center`"/><w:spacing w:before=`"120`" w:after=`"40`"/></w:pPr>$figureStart<w:r><w:drawing><wp:inline distT=`"0`" distB=`"0`" distL=`"0`" distR=`"0`"><wp:extent cx=`"$cx`" cy=`"$cy`"/><wp:docPr id=`"$number`" name=`"Рисунок $number`" descr=`"$alt`"/><a:graphic xmlns:a=`"http://schemas.openxmlformats.org/drawingml/2006/main`"><a:graphicData uri=`"http://schemas.openxmlformats.org/drawingml/2006/picture`"><pic:pic xmlns:pic=`"http://schemas.openxmlformats.org/drawingml/2006/picture`"><pic:nvPicPr><pic:cNvPr id=`"$number`" name=`"image$number.png`"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=`"rIdImg$number`"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=`"0`" y=`"0`"/><a:ext cx=`"$cx`" cy=`"$cy`"/></a:xfrm><a:prstGeom prst=`"rect`"><a:avLst/></a:prstGeom><a:ln w=`"6350`"><a:solidFill><a:srgbClr val=`"BFC5CC`"/></a:solidFill></a:ln></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>$figureEnd</w:p>")
         if ($caption) {
             [void]$paragraphs.Append("<w:p><w:pPr><w:jc w:val=`"center`"/><w:spacing w:after=`"160`"/></w:pPr><w:r><w:rPr><w:i/><w:color w:val=`"5A6773`"/><w:sz w:val=`"19`"/></w:rPr><w:t xml:space=`"preserve`">$alt</w:t></w:r></w:p>")
         }

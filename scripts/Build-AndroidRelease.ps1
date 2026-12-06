@@ -1,4 +1,8 @@
-param()
+﻿param(
+    # A separate «ТБК Отчёт (демо)» app for guide screenshots: another package id, so it installs next to the
+    # working app and never sees its data; built in its own bin/obj folders and copied to artifacts/demo only.
+    [switch]$Demo
+)
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
@@ -35,6 +39,14 @@ $arguments = @(
     '-p:AndroidCommandLineToolsVersion=latest',
     '-p:UsedAvaloniaProducts='
 )
+if ($Demo) {
+    $arguments += @(
+        '-p:ApplicationId=com.tbkreport.android.demo',
+        '-p:ApplicationTitle=ТБК Отчёт (демо)',
+        '-p:IntermediateOutputPath=obj/Demo/',
+        '-p:OutputPath=bin/Demo/'
+    )
+}
 
 Push-Location $projectRoot
 try {
@@ -53,6 +65,17 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Android Release build failed.' }
 } finally {
     Pop-Location
+}
+
+if ($Demo) {
+    $demoApk = Get-ChildItem (Join-Path $projectRoot 'src/TbkReport.Android/bin/Demo') -Filter '*-Signed.apk' -Recurse |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $demoApk) { throw 'The signed demo APK was not found after the build.' }
+    $demoDirectory = Join-Path $projectRoot 'artifacts/demo'
+    [IO.Directory]::CreateDirectory($demoDirectory) | Out-Null
+    Copy-Item -LiteralPath $demoApk.FullName -Destination (Join-Path $demoDirectory 'TBK-Report-Demo-Android.apk') -Force
+    Get-Item -LiteralPath (Join-Path $demoDirectory 'TBK-Report-Demo-Android.apk') | Select-Object FullName, Length, LastWriteTime
+    return
 }
 
 # The signed APK is copied next to the Windows installer under a name with the version from Version.props,

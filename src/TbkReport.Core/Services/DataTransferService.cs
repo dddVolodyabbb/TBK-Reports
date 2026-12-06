@@ -150,8 +150,7 @@ public sealed class DataTransferService(ReportHistoryStore history, ReportDefaul
         if (document.Version == 1 && openings.Length > 0)
             throw new InvalidDataException("Начальные данные требуют второй версии файла переноса.");
         if (openings.Any(item => item is null || item.Month == default || item.Month.Day != 1 ||
-                item.Data is null || item.Data.LastJoint is <= 0 || item.Data.Welded is < 0 || item.Data.Repairs is < 0 ||
-                item.Data is { LastJoint: null, Welded: null, Repairs: null }) ||
+                item.Data is null || !item.Data.IsValid || item.Data.IsEmpty) ||
             openings.Select(item => (item.Month.Date, item.CollectorNumber)).Distinct().Count() != openings.Length)
             throw new InvalidDataException("Некорректные начальные данные месяцев.");
 

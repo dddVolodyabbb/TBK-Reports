@@ -83,11 +83,18 @@
   <ScrollViewer Name="HistoryScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="8">
                   <StackPanel IsVisible="{Binding Report.IsHistoryMonthListVisible}" Spacing="8">
-                    <!-- Filters narrow the months, their report counts and the day lists to the matching reports;
-                         on a phone they go one under the other, full width. -->
-                    <Border Classes="HistoryGroup" IsVisible="{Binding !Report.IsHistoryEmpty}">
+                    <!-- Filters narrow the months, their report counts and the day lists to the matching reports.
+                         The panel is folded by default; its header shows the chosen filter, so it is seen while folded.
+                         On a phone the lists go one under the other, full width. -->
+                    <Expander IsVisible="{Binding !Report.IsHistoryEmpty}" HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch">
+                      <Expander.Header>
+                        <StackPanel Spacing="2" Margin="0,6">
+                          <TextBlock Text="Фильтр отчётов" FontSize="15" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Report.HistoryFilterText}" IsVisible="{Binding Report.IsHistoryFilterActive}" Opacity="0.7" />
+                        </StackPanel>
+                      </Expander.Header>
                       <StackPanel Spacing="6">
-                        <TextBlock Text="Фильтр отчётов" FontSize="15" FontWeight="SemiBold" />
                         <TextBlock Text="Диаметр трубы" />
                         <ComboBox ItemsSource="{Binding Report.HistoryDiameterOptions}" SelectedItem="{Binding Report.HistoryDiameterFilter}"
                                   HorizontalAlignment="Stretch" MinHeight="48" />
@@ -101,7 +108,7 @@
                                 IsVisible="{Binding Report.IsHistoryFilterActive}" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Center" Margin="0,4,0,0" />
                       </StackPanel>
-                    </Border>
+                    </Expander>
                     <TextBlock Text="Выберите месяц и год" FontSize="17" />
                     <TextBlock Text="Нет отчётов по выбранному фильтру." IsVisible="{Binding Report.IsHistoryFilterEmpty}" />
                     <ItemsControl ItemsSource="{Binding Report.HistoryMonths}">

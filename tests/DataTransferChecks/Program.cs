@@ -23,7 +23,7 @@ try
     var report = new ReportExportData(date, shift, shift) { Header = header };
     source.Save(report);
     source.SaveMonthlyOpeningData(date, new(100, 200, 2));
-    source.SaveMonthlyOpeningData(date, new(700, 80, 7), 7);
+    source.SaveMonthlyOpeningData(date, new(700, 80, 7, 60, 4), 7);
     source.SaveMonthlyOpeningData(date.AddMonths(2), new(500, 600, 4));
     sourceDefaults.Save(header, new[] { new EquipmentData("Аппарат", 2, 1) }, new[] { "Проблема" }, "source-path");
     sourceDefaults.SaveSettings("source-path", false, true, true);
@@ -47,7 +47,7 @@ try
     importer.Import(document);
     Require(target.GetDates().Count == 2, "Merge lost a local report.");
     Require(target.LoadMonthlyOpeningData(date) == new MonthlyOpeningData(100, 200, 2), "Monthly opening not imported.");
-    Require(target.LoadMonthlyOpeningData(date, 7) == new MonthlyOpeningData(700, 80, 7), "Collector opening not imported.");
+    Require(target.LoadMonthlyOpeningData(date, 7) == new MonthlyOpeningData(700, 80, 7, 60, 4), "Collector opening not imported.");
     Require(target.LoadMonthlyOpeningData(date.AddMonths(2)) == new MonthlyOpeningData(500, 600, 4), "Opening-only month lost.");
     Require(target.ReadStoredMonths().Single(month => month.Month.Month == 9).Reports.Single(item => item.Date == date).FirstShift.FirstJoint == "1", "Stored report changed.");
     Require(target.Load(date)?.Header?.FirstShiftSignature == signature,

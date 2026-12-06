@@ -289,10 +289,9 @@ public sealed class ReportHistoryStore
 
     public void SaveMonthlyOpeningData(DateTime date, MonthlyOpeningData? opening, int? collectorNumber = null)
     {
-        if (opening is not null &&
-            (opening.LastJoint is <= 0 || opening.Welded is < 0 || opening.Repairs is < 0))
+        if (opening is { IsValid: false })
             throw new ArgumentOutOfRangeException(nameof(opening), "Начальный номер стыка должен быть положительным, а количества — неотрицательными.");
-        if (opening is { LastJoint: null, Welded: null, Repairs: null }) opening = null;
+        if (opening is { IsEmpty: true }) opening = null;
         var month = ReadMonthFile(date);
         var existing = FindOpening(month, collectorNumber);
         if (existing == opening) return;
@@ -330,24 +329,25 @@ public sealed class ReportHistoryStore
     {
         // Monthly totals belong to the month, not to a collector: a new collector restarts
         // joint numbering only, the month keeps counting. All collectors' reports of the month
-        // are added up. Opening data describe a collector taken over already started, so they
-        // count only for reports of that same collector. The current form replaces its saved
-        // record; later reports (later dates, or the same date after it in history order) are excluded.
+        // are added up. Each shift column adds up that shift only: the first shift column is the
+        // first shifts of the month, the second shift column the second shifts, «Всего» both.
+        // Opening data describe a collector taken over already started, so they count only for
+        // reports of that same collector. The current form replaces its saved record; later reports
+        // (later dates, or the same date after it in history order) are excluded.
         var month = ReadMonthFile(current.Date);
         var order = current.Header?.CollectorNumber ?? -1;
         var earlier = month.Reports.Where(report => report.Date.Date < current.Date.Date ||
-            report.Date.Date == current.Date.Date && (report.Header?.CollectorNumber ?? -1) < order);
-        var ownOpening = FindOpening(month, current.Header?.CollectorNumber);
-        var opening = new ShiftTotals(ownOpening?.Welded, ownOpening?.Repairs);
-        var baseline = AddTotals(opening,
-            Sum(earlier.SelectMany(report => new[] { report.FirstShift, report.SecondShift })));
-        var afterFirst = AddTotals(baseline, Sum(new[] { current.FirstShift }));
-        var afterSecond = AddTotals(afterFirst, Sum(new[] { current.SecondShift }));
+            report.Date.Date == current.Date.Date && (report.Header?.CollectorNumber ?? -1) < order).ToArray();
+        var opening = FindOpening(month, current.Header?.CollectorNumber);
         var empty = new ShiftTotals(null, null);
+        var first = AddTotals(opening?.First ?? empty,
+            Sum(earlier.Select(report => report.FirstShift).Append(current.FirstShift)));
+        var second = AddTotals(opening?.Second ?? empty,
+            Sum(earlier.Select(report => report.SecondShift).Append(current.SecondShift)));
         return new MonthlyReportTotals(
-            HasShift(current.FirstShift) ? afterFirst : empty,
-            HasShift(current.SecondShift) ? afterSecond : empty,
-            afterSecond);
+            HasShift(current.FirstShift) ? first : empty,
+            HasShift(current.SecondShift) ? second : empty,
+            AddTotals(first, second));
     }
 
     private static bool HasShift(ShiftReportData shift) =>
@@ -415,8 +415,7 @@ public sealed class ReportHistoryStore
             if (document.Reports.Any(report => report is null || report.Date.Year != month.Year || report.Date.Month != month.Month ||
                     !ValidShift(report.FirstShift) || !ValidShift(report.SecondShift)) ||
                 openings.Any(item => item is null || item.Data is null ||
-                    item.Data.LastJoint is <= 0 || item.Data.Welded is < 0 || item.Data.Repairs is < 0 ||
-                    item.Data is { LastJoint: null, Welded: null, Repairs: null }) ||
+                    !item.Data.IsValid || item.Data.IsEmpty) ||
                 openings.Select(item => item.CollectorNumber).Distinct().Count() != openings.Length ||
                 document.Reports.Select(report => (report.Date.Date, report.Header?.CollectorNumber)).Distinct().Count() != document.Reports.Length)
                 throw new InvalidDataException("Некорректные записи истории.");

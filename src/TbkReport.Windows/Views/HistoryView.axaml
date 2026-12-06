@@ -52,10 +52,15 @@
   <ScrollViewer Grid.Row="1">
                 <StackPanel Spacing="8">
                   <StackPanel IsVisible="{Binding IsHistoryMonthListVisible}" Spacing="8">
-                    <!-- Filters narrow the months, their report counts and the day lists to the matching reports. -->
-                    <Border Classes="HistoryGroup" HorizontalAlignment="Left" IsVisible="{Binding !IsHistoryEmpty}">
-                      <StackPanel Spacing="8">
-                        <TextBlock Text="Фильтр отчётов" FontSize="15" FontWeight="SemiBold" />
+                    <!-- Filters narrow the months, their report counts and the day lists to the matching reports.
+                         The panel is folded by default; its header shows the chosen filter, so it is seen while folded. -->
+                    <Expander IsVisible="{Binding !IsHistoryEmpty}" HorizontalAlignment="Stretch">
+                      <Expander.Header>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                          <TextBlock Text="Фильтр отчётов" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding HistoryFilterText}" IsVisible="{Binding IsHistoryFilterActive}" Opacity="0.7" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Expander.Header>
                         <WrapPanel>
                           <StackPanel Spacing="4" Margin="0,0,12,8">
                             <TextBlock Text="Диаметр трубы" />
@@ -75,8 +80,7 @@
                           <Button Content="✕ Сбросить фильтр" Command="{Binding ResetHistoryFiltersCommand}"
                                   IsVisible="{Binding IsHistoryFilterActive}" MinHeight="40" VerticalAlignment="Bottom" Margin="0,0,0,8" />
                         </WrapPanel>
-                      </StackPanel>
-                    </Border>
+                    </Expander>
                     <TextBlock Text="Выберите месяц и год" FontSize="17" />
                     <TextBlock Text="Нет отчётов по выбранному фильтру." IsVisible="{Binding IsHistoryFilterEmpty}" />
                     <ItemsControl ItemsSource="{Binding HistoryMonths}">

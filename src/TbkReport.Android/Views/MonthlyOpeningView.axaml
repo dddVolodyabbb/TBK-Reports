@@ -12,11 +12,15 @@
       <TextBlock Text="Значения возьмите из последнего отчёта техника, которого меняете. Они сохраняются для месяца из даты отчёта и для ГК из шапки." TextWrapping="Wrap" Opacity="0.7" />
       <TextBlock Text="Последний номер стыка" />
       <TextBox Text="{Binding MonthlyOpeningLastJoint, Mode=TwoWay}" PlaceholderText="Например, 274" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
-      <TextBlock Text="Сварено стыков за месяц" />
-      <TextBox Text="{Binding MonthlyOpeningWelded, Mode=TwoWay}" PlaceholderText="Например, 21" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
-      <TextBlock Text="Ремонтов за месяц" />
-      <TextBox Text="{Binding MonthlyOpeningRepairs, Mode=TwoWay}" PlaceholderText="Например, 3" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
-      <TextBlock Text="Если какое-то значение неизвестно, оставьте поле пустым. Чтобы удалить ошибочные данные, очистите все три поля и нажмите «Сохранить начальные данные»." TextWrapping="Wrap" Opacity="0.7" />
+      <TextBlock Text="Сварено стыков за месяц, первая смена" TextWrapping="Wrap" />
+      <TextBox Text="{Binding MonthlyOpeningFirstWelded, Mode=TwoWay}" PlaceholderText="Например, 12" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
+      <TextBlock Text="Сварено стыков за месяц, вторая смена" TextWrapping="Wrap" />
+      <TextBox Text="{Binding MonthlyOpeningSecondWelded, Mode=TwoWay}" PlaceholderText="Например, 9" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
+      <TextBlock Text="Ремонтов за месяц, первая смена" TextWrapping="Wrap" />
+      <TextBox Text="{Binding MonthlyOpeningFirstRepairs, Mode=TwoWay}" PlaceholderText="Например, 2" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
+      <TextBlock Text="Ремонтов за месяц, вторая смена" TextWrapping="Wrap" />
+      <TextBox Text="{Binding MonthlyOpeningSecondRepairs, Mode=TwoWay}" PlaceholderText="Например, 1" TextInputOptions.ContentType="Digits" TextInputOptions.ReturnKeyType="Done" VerticalContentAlignment="Center" />
+      <TextBlock Text="Если какое-то значение неизвестно, оставьте поле пустым. Чтобы удалить ошибочные данные, очистите все поля и нажмите «Сохранить начальные данные»." TextWrapping="Wrap" Opacity="0.7" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

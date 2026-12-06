@@ -739,8 +739,8 @@ try
     Check(duplicateSaveRejected && reopened.GetDates().Count == 4 && reopened.Load(current.Date)!.FirstShift.LastJoint == "5" &&
           reopened.GetMonthlyTotals(current).First == new ShiftTotals(17, 3), "repeated save is rejected and leaves the original day unchanged");
     var bothShifts = day with { Date = new DateTime(2026, 9, 18), SecondShift = day.FirstShift with { LastJoint = "3", Repairs = 1 } };
-    Check(reopened.GetMonthlyTotals(bothShifts) == new MonthlyReportTotals(new ShiftTotals(25, 4), new ShiftTotals(28, 5), new ShiftTotals(28, 5)),
-        "later reports accumulate first then second shift");
+    Check(reopened.GetMonthlyTotals(bothShifts) == new MonthlyReportTotals(new ShiftTotals(25, 4), new ShiftTotals(3, 1), new ShiftTotals(28, 5)),
+        "each shift column adds up its own shift only, the total adds up both");
     using (var historyArchive = new GZipStream(File.OpenRead(Path.Combine(historyDirectory, "2026-09.json.gz")), CompressionMode.Decompress))
     using (var historyReader = new StreamReader(historyArchive))
     {
@@ -762,7 +762,7 @@ try
         "monthly opening data is saved independently and seeds joint numbering");
     openingStore.SaveMonthlyOpeningData(october, openingData);
     var openingOverwriteRejected = false;
-    try { openingStore.SaveMonthlyOpeningData(october, openingData with { Welded = 22 }); }
+    try { openingStore.SaveMonthlyOpeningData(october, openingData with { FirstWelded = 22 }); }
     catch (InvalidOperationException) { openingOverwriteRejected = true; }
     Check(openingOverwriteRejected && openingStore.LoadMonthlyOpeningData(october) == openingData,
         "identical opening data is not rewritten and different values cannot overwrite it");
@@ -1280,6 +1280,39 @@ maxCount.WeldedCountText = "2";
 Check(maxCount.LastJoint == "" && maxCount.CountValidation.Length > 0,
     "count calculation rejects integer overflow without wrapping joint numbers");
 
+// Per-shift monthly totals: day 1 first shift 3 joints, second shift 2; on day 2 the first shift
+// column adds day 1's first shift only, the second shift column day 1's second shift only.
+var shiftTotalsRoot = Path.Combine(Path.GetTempPath(), $"tbk-shift-totals-{Guid.NewGuid():N}");
+try
+{
+    var shiftHistory = new ReportHistoryStore(Path.Combine(shiftTotalsRoot, "History"));
+    ShiftReportData Shift(string first, string last, int repairs) =>
+        new(first, last, TimeSpan.FromHours(7), TimeSpan.FromHours(18), repairs, Array.Empty<ReportComment>());
+    var shiftDay = new DateTime(2033, 2, 3);
+    shiftHistory.Save(new ReportExportData(shiftDay, Shift("1", "3", 1), Shift("4", "5", 0)));
+    var dayTwo = shiftHistory.GetMonthlyTotals(new ReportExportData(shiftDay.AddDays(1), Shift("6", "9", 0), Shift("10", "10", 2)));
+    Check(dayTwo.First == new ShiftTotals(7, 1) && dayTwo.Second == new ShiftTotals(3, 2) && dayTwo.Total == new ShiftTotals(10, 3),
+        "monthly totals: first shift 3 + 4, second shift 2 + 1, total 10");
+    var shiftOpening = new MonthlyOpeningData(200, 12, 2, 9, 1);
+    shiftHistory.SaveMonthlyOpeningData(shiftDay.AddMonths(1), shiftOpening);
+    Check(shiftHistory.LoadMonthlyOpeningData(shiftDay.AddMonths(1)) == shiftOpening,
+        "monthly opening keeps welded and repairs of each shift");
+    var openedMonth = shiftHistory.GetMonthlyTotals(new ReportExportData(shiftDay.AddMonths(1), Shift("201", "203", 1), Shift("204", "205", 0)));
+    Check(openedMonth.First == new ShiftTotals(15, 3) && openedMonth.Second == new ShiftTotals(11, 1) &&
+          openedMonth.Total == new ShiftTotals(26, 4),
+        "monthly opening of each shift feeds its own shift column and the total");
+    // A history file written before the split holds one Welded/Repairs pair: it reads as the first shift's.
+    var legacyMonth = shiftDay.AddMonths(2);
+    var legacyPath = Path.Combine(shiftTotalsRoot, "History", legacyMonth.ToString("yyyy-MM") + ".json.gz");
+    using (var legacyFile = File.Create(legacyPath))
+    using (var legacyZip = new GZipStream(legacyFile, CompressionLevel.Optimal))
+    using (var legacyWriter = new StreamWriter(legacyZip))
+        legacyWriter.Write("{\"Version\":3,\"Reports\":[],\"Openings\":[{\"CollectorNumber\":null,\"Data\":{\"LastJoint\":50,\"Welded\":21,\"Repairs\":3}}]}");
+    Check(shiftHistory.LoadMonthlyOpeningData(legacyMonth) == new MonthlyOpeningData(50, 21, 3, null, null),
+        "old opening data reads its welded and repairs as the first shift's");
+}
+finally { if (Directory.Exists(shiftTotalsRoot)) Directory.Delete(shiftTotalsRoot, true); }
+
 var openingCheckRoot = Path.Combine(Path.GetTempPath(), $"tbk-opening-ui-{Guid.NewGuid():N}");
 try
 {
@@ -1289,10 +1322,10 @@ try
     FillRequiredHeader(openingEditor);
     var openingDate = new DateTime(2032, 6, 12);
     openingEditor.ReportDate = new DateTimeOffset(openingDate);
-    openingEditor.MonthlyOpeningWelded = "20";
-    openingEditor.MonthlyOpeningRepairs = "11";
+    openingEditor.MonthlyOpeningFirstWelded = "20";
+    openingEditor.MonthlyOpeningFirstRepairs = "11";
     openingEditor.SaveMonthlyOpeningCommand.Execute(null);
-    Check(openingHistory.LoadMonthlyOpeningData(openingDate, 1)?.Welded == 20,
+    Check(openingHistory.LoadMonthlyOpeningData(openingDate, 1)?.FirstWelded == 20,
         "monthly opening UI command persists entered 20 joints");
     openingEditor.First.StartTime = TimeSpan.FromHours(7);
     openingEditor.First.Repairs = "0";
@@ -1312,16 +1345,18 @@ try
     var noShift = new ShiftReportData("", "", null, null, null, Array.Empty<ReportComment>());
     var openingSecondOnly = savedOpeningReport with { FirstShift = noShift, SecondShift = savedOpeningReport.FirstShift };
     var secondTotals = openingHistory.GetMonthlyTotals(openingSecondOnly);
-    Check(secondTotals.First == new ShiftTotals(null, null) && secondTotals.Second == new ShiftTotals(23, 13) &&
-          secondTotals.Total == secondTotals.Second, "absent first shift passes opening directly to second shift");
+    Check(secondTotals.First == new ShiftTotals(null, null) && secondTotals.Second == new ShiftTotals(3, 2) &&
+          secondTotals.Total == new ShiftTotals(23, 13),
+        "second shift column leaves out the first shift opening, the total keeps it");
     var sequential = openingHistory.GetMonthlyTotals(savedOpeningReport with
     { SecondShift = savedOpeningReport.FirstShift with { FirstJoint = "104", LastJoint = "105", Repairs = 1 } });
-    Check(sequential.First == new ShiftTotals(23, 13) && sequential.Second == new ShiftTotals(25, 14) &&
-          sequential.Total == sequential.Second, "second shift continues first without double counting opening");
+    Check(sequential.First == new ShiftTotals(23, 13) && sequential.Second == new ShiftTotals(2, 1) &&
+          sequential.Total == new ShiftTotals(25, 14), "shift columns do not add each other, the total counts opening once");
     openingHistory.Save(savedOpeningReport with { Date = openingDate.AddDays(1), FirstShift = noShift,
         SecondShift = savedOpeningReport.FirstShift with { FirstJoint = "104", LastJoint = "105", Repairs = 1 } });
     var nextDay = openingHistory.GetMonthlyTotals(savedOpeningReport with { Date = openingDate.AddDays(2) });
-    Check(nextDay.First == new ShiftTotals(28, 16), "following day includes both earlier shifts and opening once");
+    Check(nextDay.First == new ShiftTotals(26, 15) && nextDay.Total == new ShiftTotals(28, 16),
+        "following day: first shift column skips earlier second shifts, the total has all and the opening once");
     Check(openingHistory.LoadMonthlyOpeningData(openingDate.AddMonths(1), 1) is null,
         "opening remains confined to the configured report month");
     var openingExcel = Path.Combine(openingCheckRoot, "opening.xlsx");
@@ -1398,8 +1433,8 @@ try
 
     flowEditor.ReportDate = new DateTimeOffset(laterDay);
     flowEditor.MonthlyOpeningLastJoint = "500";
-    flowEditor.MonthlyOpeningWelded = "20";
-    flowEditor.MonthlyOpeningRepairs = "2";
+    flowEditor.MonthlyOpeningFirstWelded = "20";
+    flowEditor.MonthlyOpeningFirstRepairs = "2";
     flowEditor.SaveMonthlyOpeningCommand.Execute(null);
     var rebasedFlow = flowHistory.Load(savedDay, 1)!;
     Check(rebasedFlow.FirstShift.FirstJoint == "501" && rebasedFlow.FirstShift.LastJoint == "503",
@@ -1410,20 +1445,20 @@ try
     Check(flowEditor.First.FirstJoint == "504", "opening flow: the next report continues after the saved ones");
 
     flowEditor.ReportDate = new DateTimeOffset(nextMonthDay);
-    Check(flowEditor.MonthlyOpeningLastJoint == "" && flowEditor.MonthlyOpeningWelded == "" &&
-          flowEditor.MonthlyOpeningRepairs == "", "opening flow: the fields are empty in the next month");
+    Check(flowEditor.MonthlyOpeningLastJoint == "" && flowEditor.MonthlyOpeningFirstWelded == "" &&
+          flowEditor.MonthlyOpeningFirstRepairs == "", "opening flow: the fields are empty in the next month");
     Check(flowEditor.First.FirstJoint == "504", "opening flow: joint numbering continues into the next month");
     var aprilTotals = flowHistory.GetMonthlyTotals(new ReportExportData(nextMonthDay,
         savedFlowReport.FirstShift with { FirstJoint = "504", LastJoint = "505", Repairs = 0 },
         savedFlowReport.SecondShift) { Header = savedFlowReport.Header });
     Check(aprilTotals.Total == new ShiftTotals(2, 0), "opening flow: next month totals start without the opening");
     flowEditor.ReportDate = new DateTimeOffset(laterDay);
-    Check(flowEditor.MonthlyOpeningLastJoint == "500" && flowEditor.MonthlyOpeningWelded == "20" &&
-          flowEditor.MonthlyOpeningRepairs == "2", "opening flow: the month's own values return");
+    Check(flowEditor.MonthlyOpeningLastJoint == "500" && flowEditor.MonthlyOpeningFirstWelded == "20" &&
+          flowEditor.MonthlyOpeningFirstRepairs == "2", "opening flow: the month's own values return");
 
     flowEditor.MonthlyOpeningLastJoint = "";
-    flowEditor.MonthlyOpeningWelded = "";
-    flowEditor.MonthlyOpeningRepairs = "";
+    flowEditor.MonthlyOpeningFirstWelded = "";
+    flowEditor.MonthlyOpeningFirstRepairs = "";
     flowEditor.SaveMonthlyOpeningCommand.Execute(null);
     var clearedFlow = flowHistory.Load(savedDay, 1)!;
     Check(flowHistory.LoadMonthlyOpeningData(laterDay, 1) is null && clearedFlow.FirstShift.FirstJoint == "1" &&
@@ -1432,8 +1467,8 @@ try
     Check(flowEditor.First.FirstJoint == "4", "opening flow: clearing updates the current report numbers");
 
     flowEditor.MonthlyOpeningLastJoint = "600";
-    flowEditor.MonthlyOpeningWelded = "30";
-    flowEditor.MonthlyOpeningRepairs = "0";
+    flowEditor.MonthlyOpeningFirstWelded = "30";
+    flowEditor.MonthlyOpeningFirstRepairs = "0";
     flowEditor.SaveMonthlyOpeningCommand.Execute(null);
     var replacedFlow = flowHistory.Load(savedDay, 1)!;
     Check(replacedFlow.FirstShift.FirstJoint == "601" &&
@@ -1471,13 +1506,13 @@ try
         gkEditor.Header.CollectorNumberText = collector;
         gkEditor.ReportDate = new DateTimeOffset(gkLaterDay);
         gkEditor.MonthlyOpeningLastJoint = lastJoint;
-        gkEditor.MonthlyOpeningWelded = welded;
-        gkEditor.MonthlyOpeningRepairs = repairs;
+        gkEditor.MonthlyOpeningFirstWelded = welded;
+        gkEditor.MonthlyOpeningFirstRepairs = repairs;
         gkEditor.SaveMonthlyOpeningCommand.Execute(null);
     }
     bool OpeningFieldsAre(string lastJoint, string welded, string repairs) =>
-        gkEditor.MonthlyOpeningLastJoint == lastJoint && gkEditor.MonthlyOpeningWelded == welded &&
-        gkEditor.MonthlyOpeningRepairs == repairs;
+        gkEditor.MonthlyOpeningLastJoint == lastJoint && gkEditor.MonthlyOpeningFirstWelded == welded &&
+        gkEditor.MonthlyOpeningFirstRepairs == repairs;
 
     SaveGkReport("1", "1", "3", "1");
     SaveGkReport("2", "1", "2", "0");
