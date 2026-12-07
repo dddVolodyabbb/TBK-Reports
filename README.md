@@ -10,7 +10,8 @@
 |---|---|
 | Компьютер с Windows 10/11 (64-бит) | [**TBK-Report-v2.4-Setup.exe**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-Setup.exe) — установщик, 41 МБ |
 | Смартфон или планшет с Android 6.0 и новее | [**TBK-Report-v2.4-Android.apk**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-Android.apk) — 44 МБ |
-| Руководство пользователя 2.x | [для Windows](<docs/ТБК Отчёт 2.x — руководство пользователя (Windows).md>) · [для Android](<docs/ТБК Отчёт 2.x — руководство пользователя (Android).md>) |
+| Руководство пользователя для Windows | [**PDF**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-User-Guide-Windows.pdf) — 1,5 МБ · [читать на сайте](<docs/ТБК Отчёт 2.x — руководство пользователя (Windows).md>) |
+| Руководство пользователя для Android | [**PDF**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-User-Guide-Android.pdf) — 2,8 МБ · [читать на сайте](<docs/ТБК Отчёт 2.x — руководство пользователя (Android).md>) |
 | Руководство по установке | [PDF](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-Installation-Guide.pdf) · [Word](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-Installation-Guide.docx) |
 
 Список изменений — на странице [выпуска 2.4](https://github.com/dddVolodyabbb/TBK-Reports/releases/tag/v2.4), все выпуски — в разделе [Releases](https://github.com/dddVolodyabbb/TBK-Reports/releases).
