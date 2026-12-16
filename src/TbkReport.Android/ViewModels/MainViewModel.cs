@@ -13,8 +13,9 @@ namespace TbkReport.Mobile.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     public MainViewModel(IAppStoragePaths storagePaths, string defaultExportLocation, string templatePath,
-        AndroidExportService exportService)
+        AndroidExportService exportService, UpdateViewModel update)
     {
+        Update = update;
         StoragePaths = storagePaths;
         HistoryStore = new ReportHistoryStore(storagePaths);
         DefaultsStore = new ReportDefaultsStore(storagePaths);
@@ -41,6 +42,8 @@ public partial class MainViewModel : ObservableObject
     public ReportDraftStore DraftStore { get; }
     public ReportViewModel Report { get; }
     public AndroidExportService ExportService { get; }
+    /// <summary>The «Обновление» group of the settings and the install prompt.</summary>
+    public UpdateViewModel Update { get; }
 
     [ObservableProperty] private bool isNavigationOpen;
     [ObservableProperty] private string currentSection = "Первая смена";

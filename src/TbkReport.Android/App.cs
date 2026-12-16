@@ -79,7 +79,11 @@ public sealed class App : Application
             paths.EnsureTemplate(context);
             var exportService = new AndroidExportService(context, paths);
             var mainView = new MainView();
-            var viewModel = new MainViewModel(paths, Common.DefaultExportLocation, paths.TemplatePath, exportService);
+            // Downloaded updates go to the cache folder that AndroidUpdateInstaller shares with the package installer.
+            var update = new TbkReport.ViewModels.UpdateViewModel(new TbkReport.Services.AppUpdateService(),
+                new TbkReport.Services.UpdateSettingsStore(System.IO.Path.Combine(paths.DataDirectory, "update.json")),
+                new AndroidUpdateInstaller(context), AndroidUpdateInstaller.DownloadDirectory(context));
+            var viewModel = new MainViewModel(paths, Common.DefaultExportLocation, paths.TemplatePath, exportService, update);
             ApplyTheme(viewModel.Report.Theme);
             viewModel.Report.PropertyChanged += (_, e) =>
             {
@@ -88,6 +92,13 @@ public sealed class App : Application
             mainView.DataContext = viewModel;
             lifetime.MainView = mainView;
             exportService.StorageProvider = () => Avalonia.Controls.TopLevel.GetTopLevel(lifetime.MainView)?.StorageProvider;
+            // With automatic update on, the check and the download start once the screen is shown.
+            mainView.AttachedToVisualTree += StartUpdate;
+            void StartUpdate(object? sender, Avalonia.VisualTreeAttachmentEventArgs e)
+            {
+                mainView.AttachedToVisualTree -= StartUpdate;
+                _ = update.StartAsync();
+            }
         }
         base.OnFrameworkInitializationCompleted();
     }

@@ -52,6 +52,11 @@ Source: "..\artifacts\windows-installer-app-self-contained\*"; DestDir: "{app}";
 Name: "{autoprograms}\ТБК Отчёт"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
 Name: "{autodesktop}\ТБК Отчёт"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Check: ShouldCreateDesktopShortcut
 
+[Run]
+; The application's own update (WindowsUpdateInstaller) runs this installer with /SILENT /RESTARTAPP after closing
+; itself; the program starts again for the user who started the update, not as administrator.
+Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Flags: nowait runasoriginaluser; Check: ShouldRestartApplication
+
 [UninstallDelete]
 Type: files; Name: "{app}\.tbk-report-install"
 
@@ -59,6 +64,11 @@ Type: files; Name: "{app}\.tbk-report-install"
 var
   DesktopShortcutCheckBox: TNewCheckBox;
   DeleteUserData: Boolean;
+
+function ShouldRestartApplication: Boolean;
+begin
+  Result := WizardSilent and (Pos('/RESTARTAPP', UpperCase(GetCmdTail)) > 0);
+end;
 
 function ShouldCreateDesktopShortcut: Boolean;
 begin

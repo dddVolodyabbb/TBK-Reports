@@ -96,6 +96,15 @@
       </SplitView.Pane>
       <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
         <StackPanel Grid.Row="0">
+        <Border IsVisible="{Binding Update.IsInstallPromptVisible}" Background="#FFFFC107" Padding="12" Margin="12,4">
+          <StackPanel Spacing="8">
+            <TextBlock Foreground="Black" Text="{Binding Update.InstallPrompt}" TextWrapping="Wrap" />
+            <WrapPanel>
+              <Button Content="Обновить" Command="{Binding Update.InstallCommand}" MinHeight="48" Margin="0,0,8,0" />
+              <Button Content="Позже" Command="{Binding Update.PostponeCommand}" MinHeight="48" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
         <Border IsVisible="{Binding IsExportReplacePromptVisible}" Background="#FFFFC107" Padding="12" Margin="12,4">
           <StackPanel Spacing="8">
             <TextBlock Foreground="Black" Text="Такой файл уже есть. Заменить?" TextWrapping="Wrap" />

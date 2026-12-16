@@ -107,6 +107,27 @@
       <Button Content="Вернуть папку по умолчанию" Command="{Binding ResetExportFolderCommand}" MinHeight="56" HorizontalAlignment="Stretch" />
       <Button Content="Сохранить" Command="{Binding SaveExportFolderCommand}" MinHeight="56" HorizontalAlignment="Stretch" />
       <Separator />
+      <!-- «Обновление»: automatic update at start, a manual check and the download progress (UpdateViewModel). -->
+      <Border Background="#182D4055" CornerRadius="8" Padding="12">
+        <StackPanel Spacing="10">
+          <TextBlock Text="Обновление" FontSize="18" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="Автоматическое обновление" TextWrapping="Wrap" />
+              <TextBlock Text="При запуске приложение само проверяет новую версию, скачивает её и предлагает обновиться." Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding Update.AutoUpdate, Mode=TwoWay}" AutomationProperties.Name="Автоматическое обновление" />
+          </Grid>
+          <Button Content="Проверить обновления" Command="{Binding Update.CheckCommand}" MinHeight="56" HorizontalAlignment="Stretch" />
+          <Button Content="Обновить" Command="{Binding Update.UpdateCommand}" IsVisible="{Binding Update.IsUpdateButtonVisible}"
+                  Background="#FF0078D4" Foreground="White" MinHeight="56" HorizontalAlignment="Stretch" />
+          <TextBlock Text="{Binding Update.Status}" IsVisible="{Binding Update.HasStatus}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <StackPanel Spacing="4" IsVisible="{Binding Update.IsDownloading}">
+            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Update.DownloadProgress}" Height="10" />
+            <TextBlock Text="{Binding Update.DownloadText}" Opacity="0.7" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
       <Border Background="#182D4055" CornerRadius="8" Padding="12">
         <StackPanel Spacing="10">
           <TextBlock Text="Что включить в резервную копию" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />

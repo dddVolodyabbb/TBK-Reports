@@ -32,6 +32,11 @@ public partial class App : Application
             {
                 DataContext = viewModel,
             };
+            // With automatic update on, the check and the download start once the window is on screen.
+            desktop.MainWindow.Opened += (_, _) =>
+            {
+                if (viewModel.Update is { } update) _ = update.StartAsync();
+            };
         }
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)

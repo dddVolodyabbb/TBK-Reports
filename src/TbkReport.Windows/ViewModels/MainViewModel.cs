@@ -15,7 +15,14 @@ public sealed class MainViewModel : ReportViewModel
         // Mail nothing is ever sent. To bring it back, restore this line and the controls in the views.
         // Mail = new ReportMailService(new MailSettingsStore(Path.Combine(Common.Current.DataDirectory, "mail.json")),
         //     new WindowsSecretProtector(), new GmailTransport());
+        // Only the real application updates itself; test editors have no «Обновление» group.
+        Update = new UpdateViewModel(new AppUpdateService(),
+            new UpdateSettingsStore(Path.Combine(Common.Current.DataDirectory, "update.json")),
+            new WindowsUpdateInstaller(), Path.Combine(Common.RootDirectory, "Updates"));
     }
+
+    /// <summary>The «Обновление» group of the settings and the install prompt; null in test editors.</summary>
+    public UpdateViewModel? Update { get; }
 
     public MainViewModel(ReportHistoryStore history) : this(history,
         new ReportDefaultsStore(Common.Current), new ReportDraftStore(Path.Combine(history.DirectoryPath, "draft.json"))) { }

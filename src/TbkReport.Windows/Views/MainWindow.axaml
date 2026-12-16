@@ -30,6 +30,13 @@
         <MenuItem Header="Разработчик: Логно Владимир В." IsEnabled="False" />
       </MenuItem>
     </Menu>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding Update.IsInstallPromptVisible, FallbackValue=False}" Padding="12,8" Background="#FFFFC107">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding Update.InstallPrompt}" Foreground="Black" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="Обновить" Command="{Binding Update.InstallCommand}" />
+        <Button Grid.Column="2" Content="Позже" Command="{Binding Update.PostponeCommand}" />
+      </Grid>
+    </Border>
     <Border DockPanel.Dock="Top" IsVisible="{Binding IsExportReplacePromptVisible}" Padding="12,8" Background="#FFFFC107">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
         <TextBlock Text="Такой файл уже есть. Заменить?" VerticalAlignment="Center" />

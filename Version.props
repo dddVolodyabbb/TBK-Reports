@@ -10,7 +10,7 @@
   -->
   <PropertyGroup>
     <TbkVersion>2.4.0</TbkVersion>
-    <TbkVersionLabel></TbkVersionLabel>
+    <TbkVersionLabel>тестовая</TbkVersionLabel>
     <TbkAndroidVersionCode>11</TbkAndroidVersionCode>
   </PropertyGroup>
 </Project>
