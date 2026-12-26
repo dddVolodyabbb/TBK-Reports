@@ -9,7 +9,7 @@ public static class SpareChecks
 {
     public static void Run(Action<bool, string> check, Action<MainViewModel> fillHeader)
     {
-        check(AppVersion.Number == "2.4" && AppVersion.Text.StartsWith("v2.4") && AppVersion.WindowTitle.StartsWith("ТБК Отчёт v2.4"),
+        check(AppVersion.Number == "2.5" && AppVersion.Text.StartsWith("v2.5") && AppVersion.WindowTitle.StartsWith("ТБК Отчёт v2.5"),
             "version: the window title is built from Version.props");
         var standard = StandardSpares.Catalog;
         check(standard.Length == 265 && standard.Select(part => part.Id).Distinct().Count() == standard.Length &&

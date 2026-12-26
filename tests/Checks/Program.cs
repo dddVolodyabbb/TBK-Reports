@@ -473,8 +473,8 @@ try
           CellValue("B15") == header.FirstShiftTechnician2 && CellValue("F14") == header.SecondShiftTechnician1 &&
           CellValue("F15") == header.SecondShiftTechnician2, "report header and technicians exported to template cells");
     Check(CellValue("K21") == "2" && CellValue("K23") == "3" && CellValue("C22") == "-", "common information repeats the only filled shift");
-    Check(CellValue("I30") == "-" && CellValue("I29") == "Проблемные вопросы:",
-        "empty equipment places problems immediately below the headings and exports a dash");
+    Check(string.IsNullOrEmpty(CellValue("I30")) && CellValue("I29") == "Проблемные вопросы:",
+        "empty equipment places problems immediately below the headings, an empty problem list leaves the cell empty");
     Check(CellFormula("C25") == "IF(ISERROR(C$24/C$22),0,C$24/C$22)" &&
           CellFormula("G25") == "IF(ISERROR(G$24/G$22),0,G$24/G$22)" &&
           CellFormula("K25") == "IF(ISERROR(K$24/K$22),0,K$24/K$22)", "new repair percentage formulas preserved");
@@ -969,6 +969,8 @@ try
     guardEditor.SaveHistoryCommand.Execute(null);
     Check(guardStore.GetDates().Count == 0 && guardEditor.IsErrorStatus && guardEditor.ExportStatus.Contains("ещё не наступила"),
         "a complete report for a future date is not saved");
+    guardEditor.DismissStatusCommand.Execute(null);
+    Check(!guardEditor.HasExportStatus && !guardEditor.IsErrorStatus, "a swiped away message disappears at once");
     ReportViewModel.Today = () => new DateTime(2029, 1, 1);
     guardEditor.SaveHistoryCommand.Execute(null);
     ReportViewModel.Today = () => new DateTime(2100, 1, 1);

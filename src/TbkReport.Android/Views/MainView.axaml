@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TbkReport.Mobile.ViewModels"
              xmlns:views="using:TbkReport.Mobile.Views"
+             xmlns:controls="using:TbkReport.Mobile.Controls"
              xmlns:services="using:TbkReport.Services"
              x:Class="TbkReport.Mobile.Views.MainView"
              x:DataType="vm:MainViewModel">
@@ -191,23 +192,26 @@
           <views:SettingsView IsVisible="{Binding IsSettingsVisible}" />
           <Border Name="SwipeInputBlocker" IsVisible="False" Background="Transparent" ZIndex="100" />
         </Grid>
-        <StackPanel Grid.Row="4" Margin="12,4,12,16" Spacing="8" VerticalAlignment="Bottom" Panel.ZIndex="10" IsHitTestVisible="False">
-          <Border Background="Black" CornerRadius="18" Padding="16,10" IsVisible="{Binding Report.HasExportStatus}" Opacity="{Binding Report.ExportStatusOpacity}">
-            <Border.Transitions>
+        <!-- Messages hide by themselves; a swipe left, right or down removes one at once. -->
+        <StackPanel Grid.Row="4" Margin="12,4,12,16" Spacing="8" VerticalAlignment="Bottom" Panel.ZIndex="10">
+          <controls:SwipeDismissBorder Background="Black" CornerRadius="18" Padding="16,10" IsVisible="{Binding Report.HasExportStatus}" Opacity="{Binding Report.ExportStatusOpacity}"
+                                      DismissCommand="{Binding Report.DismissStatusCommand}">
+            <controls:SwipeDismissBorder.Transitions>
               <Transitions>
                 <DoubleTransition Property="Opacity" Duration="0:0:0.8" />
               </Transitions>
-            </Border.Transitions>
+            </controls:SwipeDismissBorder.Transitions>
             <TextBlock Text="{Binding Report.ExportStatus}" Foreground="{Binding Report.StatusForeground}" TextWrapping="Wrap" TextAlignment="Center" />
-          </Border>
-          <Border Background="Black" CornerRadius="18" Padding="16,10" IsVisible="{Binding HasStatus}" Opacity="{Binding StatusOpacity}">
-            <Border.Transitions>
+          </controls:SwipeDismissBorder>
+          <controls:SwipeDismissBorder Background="Black" CornerRadius="18" Padding="16,10" IsVisible="{Binding HasStatus}" Opacity="{Binding StatusOpacity}"
+                                      DismissCommand="{Binding DismissStatusCommand}">
+            <controls:SwipeDismissBorder.Transitions>
               <Transitions>
                 <DoubleTransition Property="Opacity" Duration="0:0:0.8" />
               </Transitions>
-            </Border.Transitions>
+            </controls:SwipeDismissBorder.Transitions>
             <TextBlock Text="{Binding Status}" Foreground="{Binding StatusForeground}" TextWrapping="Wrap" TextAlignment="Center" />
-          </Border>
+          </controls:SwipeDismissBorder>
         </StackPanel>
       </Grid>
     </SplitView>

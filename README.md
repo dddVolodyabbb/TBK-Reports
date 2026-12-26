@@ -2,19 +2,19 @@
 
 Приложение для подготовки ежедневных отчётов о сварочно-монтажных работах. Оно помогает вести данные по двум сменам, считать сваренные стыки и ремонты, сохранять историю и экспортировать готовые отчёты в Excel и PDF, вести учёт ЗИП.
 
-Актуальная версия: **2.4**.
+Актуальная версия: **2.5**.
 
 ## Скачать
 
 | Устройство | Скачать |
 |---|---|
-| Компьютер с Windows 10/11 (64-бит) | [**TBK-Report-v2.4-Setup.exe**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-Setup.exe) — установщик, 41 МБ |
-| Смартфон или планшет с Android 6.0 и новее | [**TBK-Report-v2.4-Android.apk**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-Android.apk) — 44 МБ |
+| Компьютер с Windows 10/11 (64-бит) | [**TBK-Report-v2.5-Setup.exe**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.5/TBK-Report-v2.5-Setup.exe) — установщик, 41 МБ |
+| Смартфон или планшет с Android 6.0 и новее | [**TBK-Report-v2.5-Android.apk**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.5/TBK-Report-v2.5-Android.apk) — 44 МБ |
 | Руководство пользователя для Windows | [**PDF**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-User-Guide-Windows.pdf) — 1,5 МБ · [читать на сайте](<docs/ТБК Отчёт 2.x — руководство пользователя (Windows).md>) |
 | Руководство пользователя для Android | [**PDF**](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.4/TBK-Report-v2.4-User-Guide-Android.pdf) — 2,8 МБ · [читать на сайте](<docs/ТБК Отчёт 2.x — руководство пользователя (Android).md>) |
 | Руководство по установке | [PDF](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-Installation-Guide.pdf) · [Word](https://github.com/dddVolodyabbb/TBK-Reports/releases/download/v2.1/TBK-Report-Installation-Guide.docx) |
 
-Список изменений — на странице [выпуска 2.4](https://github.com/dddVolodyabbb/TBK-Reports/releases/tag/v2.4), все выпуски — в разделе [Releases](https://github.com/dddVolodyabbb/TBK-Reports/releases).
+Список изменений — на странице [выпуска 2.5](https://github.com/dddVolodyabbb/TBK-Reports/releases/tag/v2.5), все выпуски — в разделе [Releases](https://github.com/dddVolodyabbb/TBK-Reports/releases).
 
 ## Возможности
 
@@ -34,13 +34,14 @@
 - экспорт отчётов в Excel и PDF;
 - учёт ЗИП: справочник деталей, расход в отчёте и отчёт о расходе ЗИП за месяц;
 - автоматический экспорт при сохранении отчёта;
+- автоматическое обновление программы;
 - резервное копирование и перенос выбранных данных между устройствами.
 
 ## Установка
 
 ### Windows
 
-1. Скачайте `TBK-Report-v2.4-Setup.exe` и запустите его.
+1. Скачайте `TBK-Report-v2.5-Setup.exe` и запустите его.
 2. Если появится окно «Windows защитила ваш компьютер», нажмите «Подробнее» → «Выполнить в любом случае».
 3. На вопрос «Разрешить этому приложению вносить изменения?» ответьте «Да».
 4. Откроется окно «Установка ТБК Отчёт»:
@@ -53,7 +54,7 @@
 
 ### Android
 
-1. Скачайте `TBK-Report-v2.4-Android.apk`.
+1. Скачайте `TBK-Report-v2.5-Android.apk`.
 2. Разрешите установку приложений из используемого браузера или файлового менеджера.
 3. Откройте APK и подтвердите установку. Google Play Защита может показать предупреждение, поскольку приложение распространяется вне Google Play.
 

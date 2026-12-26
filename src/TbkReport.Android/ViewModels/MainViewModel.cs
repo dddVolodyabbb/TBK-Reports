@@ -78,6 +78,15 @@ public partial class MainViewModel : ObservableObject
         IsErrorStatus = false;
     }
 
+    /// <summary>Removes the message before its time is up (swiped away).</summary>
+    [RelayCommand]
+    private void DismissStatus()
+    {
+        System.Threading.Interlocked.Increment(ref statusSequence);
+        Status = "";
+        IsErrorStatus = false;
+    }
+
     public void ShowExitNotification(string message) => SetStatus(message);
     // The «Данные отчёта» group of the side menu is expanded by default.
     [ObservableProperty] private bool isDataMenuOpen = true;

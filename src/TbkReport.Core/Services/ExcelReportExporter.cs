@@ -461,7 +461,6 @@ public sealed class ExcelReportExporter
             AddMerge(merges, $"I{current}:M{current + item.Rows - 1}");
             current += item.Rows;
         }
-        if (items.Length == 0) SetValue(sheetData, $"I{start}", "-");
         for (; current <= end; current++) AddMerge(merges, $"I{current}:M{current}");
         return end;
     }

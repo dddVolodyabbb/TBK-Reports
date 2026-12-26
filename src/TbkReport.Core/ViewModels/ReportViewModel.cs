@@ -993,6 +993,15 @@ public partial class ReportViewModel : ViewModelBase
         IsErrorStatus = false;
     }
 
+    /// <summary>Removes the message before its time is up (swiped away on Android).</summary>
+    [RelayCommand]
+    private void DismissStatus()
+    {
+        System.Threading.Interlocked.Increment(ref statusSequence);
+        ExportStatus = "";
+        IsErrorStatus = false;
+    }
+
     [RelayCommand]
     private async System.Threading.Tasks.Task ExportCurrentToExcelAsync()
     {
