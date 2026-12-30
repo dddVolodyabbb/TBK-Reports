@@ -98,6 +98,13 @@ static class UpdateChecks
             check(!offline.HasStatus && !offline.IsUpdateAvailable, "update: no internet at start shows nothing");
             await offline.CheckCommand.ExecuteAsync(null);
             check(offline.IsErrorStatus && offline.Status.Contains("интернет"), "update: a manual check without internet explains it");
+
+            var menuFile = Path.Combine(root, "menu.json");
+            check(new MenuStateStore(menuFile).Load() == new MenuStateData(true, true), "menu: both groups are expanded at first");
+            new MenuStateStore(menuFile).Save(new MenuStateData(true, false));
+            check(new MenuStateStore(menuFile).Load() == new MenuStateData(true, false), "menu: a collapsed group stays collapsed after a restart");
+            File.WriteAllText(menuFile, "{");
+            check(new MenuStateStore(menuFile).Load() == new MenuStateData(true, true), "menu: a damaged file gives the default state");
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }

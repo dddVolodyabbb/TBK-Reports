@@ -170,7 +170,14 @@ collectorEditor.Header.CollectorNumberText = "-5";
 collectorEditor.SaveHistoryCommand.Execute(null);
 Check(new ReportHistoryStore(Path.Combine(collectorRoot, "History")).Load(collectorDate, -5) is not null,
     "a negative gas collector number is saved and read back");
+Check(collectorEditor.First.Comments.Count == 0 && collectorEditor.Header.CollectorNumberText == "-5" &&
+      collectorEditor.Header.Customer == "Заказчик" && collectorEditor.ReportDate?.Date == DateTime.Today,
+    "saving a new report clears the shifts for the next one and keeps the header");
 collectorEditor.Header.CollectorNumberText = "0";
+collectorEditor.ReportDate = new DateTimeOffset(collectorDate);
+collectorEditor.First.NewCommentTime = new TimeSpan(9, 0, 0);
+collectorEditor.First.NewCommentText = "Сварки не было";
+collectorEditor.First.AddCommentCommand.Execute(null);
 collectorEditor.SaveHistoryCommand.Execute(null);
 Check(collectorStore.Load(collectorDate, 0) is not null, "gas collector number 0 is saved");
 
@@ -1044,7 +1051,17 @@ try
     Check(dateStore.GetDates().Single() == chosenDate && File.Exists(Path.Combine(dateStore.DirectoryPath, "2028-02.json.gz")),
         "explicit history save uses selected day, month and year");
     var originalLength = new FileInfo(dateOutput).Length;
-    dateEditor.First.LastJoint = "105";
+    // The saved report left the screen: the same day is typed again with another count.
+    void TypeReportAgain()
+    {
+        dateEditor.ReportDate = new DateTimeOffset(chosenDate);
+        dateEditor.First.StartTime = new TimeSpan(8, 0, 0);
+        dateEditor.First.FirstJoint = "101";
+        dateEditor.First.LastJoint = "105";
+        dateEditor.First.StopTime = new TimeSpan(18, 0, 0);
+        dateEditor.First.Repairs = "0";
+    }
+    TypeReportAgain();
     await dateEditor.ExportCurrentToExcelCommand.ExecuteAsync(null);
     var replacementPromptShown = dateEditor.IsExportReplacePromptVisible;
     dateEditor.CancelExportReplacementCommand.Execute(null);
@@ -1668,14 +1685,22 @@ try
     var day = new DateTime(2030, 4, 5);
     sameDayEditor.ReportDate = new DateTimeOffset(day);
     sameDayEditor.Header.CollectorNumberText = "1";
-    sameDayEditor.First.StartTime = new TimeSpan(8, 0, 0);
-    sameDayEditor.First.LastJoint = "3";
-    sameDayEditor.First.StopTime = new TimeSpan(12, 0, 0);
-    sameDayEditor.First.Repairs = "0";
+    void TypeSameDayShift()
+    {
+        sameDayEditor.ReportDate = new DateTimeOffset(day);
+        sameDayEditor.First.StartTime = new TimeSpan(8, 0, 0);
+        sameDayEditor.First.FirstJoint = "1";
+        sameDayEditor.First.LastJoint = "3";
+        sameDayEditor.First.StopTime = new TimeSpan(12, 0, 0);
+        sameDayEditor.First.Repairs = "0";
+    }
+    TypeSameDayShift();
     sameDayEditor.SaveHistoryCommand.Execute(null);
+    TypeSameDayShift();
     sameDayEditor.SaveHistoryCommand.Execute(null);
     Check(sameDayStore.GetReports(day.Year, day.Month).Count == 1 && sameDayEditor.ExportStatus.Contains("для ГК 1 уже сохранён", StringComparison.Ordinal),
         "the same collector cannot save a second report for one date");
+    Check(sameDayEditor.First.LastJoint == "3", "a refused save keeps the typed report on screen");
     sameDayEditor.Header.CollectorNumberText = "2";
     sameDayEditor.SaveHistoryCommand.Execute(null);
     Check(sameDayStore.Load(day, 1) is not null && sameDayStore.Load(day, 2) is not null,

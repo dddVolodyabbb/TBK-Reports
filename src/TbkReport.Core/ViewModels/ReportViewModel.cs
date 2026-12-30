@@ -574,9 +574,10 @@ public partial class ReportViewModel : ViewModelBase
                 spareStore?.EnsureAvailable(CurrentReportDate, Header.CollectorNumber, firstSpares, secondSpares);
                 history.Save(savedReport);
                 spareStore?.ApplyReportUsage(CurrentReportDate, Header.CollectorNumber, firstSpares, secondSpares);
-                draft.Delete();
-                MarkCurrentStateSaved();
+                // The form is cleared at once for the next report; the header, equipment and problems stay as they are.
+                ClearReportForm(savedReport.Header, savedReport.Problems, savedReport.Equipment);
                 RefreshHistory();
+                savedStatus = "Отчёт сохранён. Можно заполнять новый.";
             }
             ShowStatus(savedStatus);
         }
@@ -1119,19 +1120,23 @@ public partial class ReportViewModel : ViewModelBase
     {
         try
         {
-            var empty = new ShiftReportData("", "", null, null, null, Array.Empty<ReportComment>());
             var storedDefaults = defaults.Load();
-            ApplyReport(new ReportExportData(DateTime.Today, empty, empty)
-            {
-                Header = storedDefaults?.Header,
-                Problems = storedDefaults?.Problems ?? Array.Empty<string>(),
-                Equipment = storedDefaults?.Equipment ?? Array.Empty<EquipmentData>()
-            });
-            draft.Delete();
-            reservedNextJointNumber = history.GetNextJointNumber(CurrentReportDate, Header.CollectorNumber);
+            ClearReportForm(storedDefaults?.Header, storedDefaults?.Problems ?? Array.Empty<string>(),
+                storedDefaults?.Equipment ?? Array.Empty<EquipmentData>());
             ShowStatus("Новый отчёт. Выберите дату перед сохранением.");
         }
         catch (Exception ex) { ShowStatus(ex.Message, isError: true); }
+    }
+
+    /// <summary>Empties both shifts, sets today and forgets the draft; joint numbers continue from the history.</summary>
+    private void ClearReportForm(ReportHeaderData? header, IReadOnlyList<string> problems, IReadOnlyList<EquipmentData> equipment)
+    {
+        var empty = new ShiftReportData("", "", null, null, null, Array.Empty<ReportComment>());
+        ApplyReport(new ReportExportData(DateTime.Today, empty, empty)
+        {
+            Header = header, Problems = problems, Equipment = equipment
+        });
+        draft.Delete();
     }
 
     private bool HasUnsavedChanges() =>

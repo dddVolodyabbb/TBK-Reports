@@ -9,7 +9,7 @@ public static class SpareChecks
 {
     public static void Run(Action<bool, string> check, Action<MainViewModel> fillHeader)
     {
-        check(AppVersion.Number == "2.5" && AppVersion.Text.StartsWith("v2.5") && AppVersion.WindowTitle.StartsWith("ТБК Отчёт v2.5"),
+        check(AppVersion.Number == "2.6" && AppVersion.Text.StartsWith("v2.6") && AppVersion.WindowTitle.StartsWith("ТБК Отчёт v2.6"),
             "version: the window title is built from Version.props");
         var standard = StandardSpares.Catalog;
         check(standard.Length == 265 && standard.Select(part => part.Id).Distinct().Count() == standard.Length &&
@@ -235,8 +235,8 @@ public static class SpareChecks
               entry.Name == "Наконечник сварочный" && entry.Article == "KP-1" && entry.Quantity == 3,
             "spares: usage history is tied to the report date, collector and shift");
         check(File.ReadAllText(zipFile).Contains("Наконечник сварочный"), "spares: history is written as readable JSON");
-        check(editor.First.Spares.Items.Count == 1 && !File.Exists(Path.Combine(root, "draft.json")),
-            "spares: the saved report stays on screen and the draft is removed");
+        check(editor.First.Spares.Items.Count == 0 && !File.Exists(Path.Combine(root, "draft.json")),
+            "spares: the saved report leaves the screen and the draft is removed");
 
         editor.OpenHistoryCommand.Execute(null);
         editor.SelectHistoryMonthCommand.Execute(editor.HistoryMonths.Single());

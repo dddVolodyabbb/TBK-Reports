@@ -20,6 +20,8 @@ public partial class MainViewModel : ObservableObject
         HistoryStore = new ReportHistoryStore(storagePaths);
         DefaultsStore = new ReportDefaultsStore(storagePaths);
         DraftStore = new ReportDraftStore(storagePaths);
+        menuState = new MenuStateStore(Path.Combine(storagePaths.DataDirectory, "menu.json"));
+        (isDataMenuOpen, isSparesMenuOpen) = menuState.Load();
         Report = new ReportViewModel(HistoryStore, DefaultsStore, DraftStore,
             storagePaths.DataDirectory, defaultExportLocation,
             () => templatePath, location => location, calculateByCountByDefault: true,
@@ -88,9 +90,10 @@ public partial class MainViewModel : ObservableObject
     }
 
     public void ShowExitNotification(string message) => SetStatus(message);
-    // The «Данные отчёта» group of the side menu is expanded by default.
-    [ObservableProperty] private bool isDataMenuOpen = true;
-    [ObservableProperty] private bool isSparesMenuOpen = true;
+    // Groups of the side menu: expanded at first, then as the user left them (kept across restarts).
+    private readonly MenuStateStore menuState;
+    [ObservableProperty] private bool isDataMenuOpen;
+    [ObservableProperty] private bool isSparesMenuOpen;
 
     // Swiping moves only inside the current gallery: the two shifts form one gallery and the
     // report data pages another. Switching between galleries (and opening history) goes
@@ -184,10 +187,20 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleDataMenu() => IsDataMenuOpen = !IsDataMenuOpen;
+    private void ToggleDataMenu()
+    {
+        IsDataMenuOpen = !IsDataMenuOpen;
+        SaveMenuState();
+    }
 
     [RelayCommand]
-    private void ToggleSparesMenu() => IsSparesMenuOpen = !IsSparesMenuOpen;
+    private void ToggleSparesMenu()
+    {
+        IsSparesMenuOpen = !IsSparesMenuOpen;
+        SaveMenuState();
+    }
+
+    private void SaveMenuState() => menuState.Save(new MenuStateData(IsDataMenuOpen, IsSparesMenuOpen));
 
     [RelayCommand]
     private void ToggleNavigation() => IsNavigationOpen = !IsNavigationOpen;
