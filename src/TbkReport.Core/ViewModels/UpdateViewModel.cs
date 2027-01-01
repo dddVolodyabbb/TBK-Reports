@@ -80,7 +80,8 @@ public partial class UpdateViewModel : ObservableObject
     {
         if (!AutoUpdate)
         {
-            AppUpdateService.CleanUp(downloadDirectory);
+            // A newer version, even half downloaded, stays for «Обновить»; what is already installed goes.
+            AppUpdateService.CleanUp(downloadDirectory, currentVersion);
             return;
         }
         if (await CheckCoreAsync(quiet: true) && release is not null) await DownloadAsync();
@@ -146,8 +147,17 @@ public partial class UpdateViewModel : ObservableObject
         DownloadProgress = 0;
         DownloadText = "";
         SetStatus($"Загрузка обновления {target.Number}…");
-        var progress = new Progress<(long Received, long Total)>(value =>
+        var wasWaiting = false;
+        var progress = new Progress<AppUpdateProgress>(value =>
         {
+            if (!IsDownloading) return;
+            if (value.Waiting != wasWaiting)
+            {
+                wasWaiting = value.Waiting;
+                SetStatus(wasWaiting
+                    ? "Нет связи. Загрузка продолжится сама, когда связь появится."
+                    : $"Загрузка обновления {target.Number}…");
+            }
             DownloadProgress = value.Total > 0 ? Math.Clamp(value.Received * 100.0 / value.Total, 0, 100) : 0;
             DownloadText = value.Total > 0
                 ? $"{value.Received / 1048576.0:0.0} из {value.Total / 1048576.0:0.0} МБ"
@@ -164,9 +174,13 @@ public partial class UpdateViewModel : ObservableObject
         catch (Exception error)
         {
             downloadedFile = null;
-            SetStatus(error is System.IO.InvalidDataException
-                ? error.Message
-                : "Не удалось скачать обновление. Проверьте подключение к интернету и нажмите «Обновить» ещё раз.", true);
+            SetStatus(error switch
+            {
+                System.IO.InvalidDataException => error.Message,
+                AppUpdateConnectionException => "Связь не появилась. Скачанное сохранено: нажмите «Обновить», чтобы продолжить загрузку.",
+                System.IO.IOException or UnauthorizedAccessException => "Не удалось сохранить файл обновления: " + error.Message,
+                _ => "Не удалось скачать обновление. Проверьте подключение к интернету и нажмите «Обновить» ещё раз."
+            }, true);
         }
         finally { IsDownloading = false; }
     }

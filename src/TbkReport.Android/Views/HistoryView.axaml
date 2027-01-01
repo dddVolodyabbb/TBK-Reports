@@ -143,7 +143,6 @@
                     </ItemsControl>
                   </StackPanel>
                   <StackPanel IsVisible="{Binding Report.IsHistoryReportVisible}" Spacing="8">
-                    <TextBlock Text="{Binding Report.SelectedHistoryReport.CollectorDisplay}" />
                     <TextBlock Text="Отчёт за" FontSize="17" /><TextBlock Text="{Binding Report.SelectedHistoryDay.Label}" FontSize="17" />
                     <Border Classes="IdleBadge" IsVisible="{Binding Report.SelectedHistoryReport.HasIdle, FallbackValue=False}">
                       <TextBlock Text="{Binding Report.SelectedHistoryReport.IdleDisplay}" Foreground="Black" />

@@ -55,7 +55,6 @@ public sealed record ReportExportData(
         };
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasIdle => IdleDisplay.Length > 0;
-    public string CollectorDisplay => Header?.CollectorNumber is { } number ? $"№ Газового коллектора: ГК {number}" : "";
 
     /// <summary>Export file name; the collector is part of it because one date may have a report per collector.</summary>
     public string FileName(string extension) =>
